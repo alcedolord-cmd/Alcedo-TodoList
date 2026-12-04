@@ -432,6 +432,7 @@ textarea.authin{resize:vertical;font:12.5px/1.4 ui-monospace,Menlo,Consolas,mono
 .acti svg{width:14px;height:14px}
 .actt small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 @media(min-width:780px){body.projw.projs #app{max-width:none}body.projs .pcols{gap:32px}}
+.dzbar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 .btnside{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);min-height:34px}
 .btnside svg{transform:rotate(180deg)}
 .btnside.on{background:var(--surface2)}
@@ -1365,13 +1366,12 @@ function vToday(){
 
 function dayBody(d){
   const ts=on(d).sort(byTime),untimed=ts.filter(t=>!t.time);
-  let lo=6,hi=23;
-  ts.forEach(t=>{if(t.time){lo=Math.min(lo,Math.floor(toMin(t.time)/60));hi=Math.max(hi,Math.ceil((toMin(t.time)+(t.dur||30))/60))}});
-  lo=Math.max(0,lo);hi=Math.min(24,hi);const n=hi-lo;
+  const lo=0,hi=24,n=24;
   const nowD=new Date(),nowM=nowD.getHours()*60+nowD.getMinutes(),hp=v=>`calc(var(--hpx)*${v})`;
   let h=`<div class="lbl" style="margin:6px 0">Ohne Uhrzeit</div><div class="untimed">${untimed.length?list(untimed,{hideDate:true}):'<div class="sub" style="padding:12px 0">Keine Aufgaben ohne Uhrzeit.</div>'}</div>`;
   const gut=`<div class="wgg2" style="height:${hp(n)}">${Array.from({length:n},(_,i)=>i?`<span style="top:${hp(i)}">${pad(lo+i)}:00</span>`:'').join('')}${d===today()&&nowM>=lo*60&&nowM<=hi*60?`<span class="wgnt" style="top:${hp(nowM/60-lo)}">${pad(nowD.getHours())}:${pad(nowD.getMinutes())}</span>`:''}</div>`;
-  h+=`<div class="dg" style="--z:1">${gut}${colHtml(d,lo,hi,n,nowM)}</div>`;
+  h=`<div class="dzbar"><span>0:00 – 24:00 Uhr</span><span class="seg2"><button data-act="dzoom" data-v="-1" aria-label="Verkleinern">−</button><button data-act="dzoom" data-v="1" aria-label="Vergrößern">+</button></span></div>`+h;
+  h+=`<div class="dg" style="--z:${S.dayZoom||1}">${gut}${colHtml(d,lo,hi,n,nowM)}</div>`;
   return h;
 }
 
@@ -1400,9 +1400,7 @@ function vUpWeek(){
     <span class="seg2"><button data-act="wgscroll" data-v="-1" aria-label="Eine Woche zurück">${I.l}</button><button data-act="wgtoday">Heute</button><button data-act="wgscroll" data-v="1" aria-label="Eine Woche weiter">${I.r}</button></span>
     <span class="seg2"><button data-act="wgzoom" data-v="-1" aria-label="Verkleinern">−</button><button data-act="wgzoom" data-v="1" aria-label="Vergrößern">+</button></span></div></div>`;
   const all=days.map(d=>on(d));
-  let lo=6,hi=23;
-  all.forEach(ts=>ts.forEach(t=>{if(t.time){lo=Math.min(lo,Math.floor(toMin(t.time)/60));hi=Math.max(hi,Math.ceil((toMin(t.time)+(t.dur||30))/60))}}));
-  lo=Math.max(0,lo);hi=Math.min(24,hi);const n=hi-lo;
+  const lo=0,hi=24,n=24;
   const hp=v=>`calc(var(--hpx)*${v})`;
   const nowD=new Date(),nowM=nowD.getHours()*60+nowD.getMinutes();
   const heads=days.map((d,i)=>{const x=fromIso(d);
@@ -1561,7 +1559,7 @@ function render(){
   const v=S.q.trim()?vSearch():{today:vToday,up:vUpcoming,cal:vCal,proj:vProjects,stat:vStats,set:vSettings}[S.tab]();
   $('#app').innerHTML=v;
   document.body.classList.toggle('fullw',S.tab==='up'&&S.upMode==='week');document.body.classList.toggle('calw',S.tab==='cal');document.body.classList.toggle('todayw',S.tab==='today'&&isWide());document.body.classList.toggle('projw',S.tab==='proj'&&!!S.proj&&S.proj!=='*');document.body.classList.toggle('projs',S.tab==='proj'&&!!S.proj&&S.proj!=='*'&&S.proj!=='inbox'&&!!(proj(S.proj)||{}).space&&isWide());
-  {const w=$('.wgs');if(w){fixWg(w);const lo=+w.dataset.lo;if(S.wgSt==null)S.wgSt=Math.max(0,(7-lo)*baseH()*S.wgZoom-4);w.scrollTop=S.wgSt;w.scrollLeft=S.wgSl||0;fitGrid()}}
+  {const w=$('.wgs');if(w){fixWg(w);const lo=+w.dataset.lo;if(S.wgSt==null)S.wgSt=0;w.scrollTop=S.wgSt;w.scrollLeft=S.wgSl||0;fitGrid()}else if($('.dg'))fitDay()}
   if(document.querySelector('.dg'))fitGrid();
   const T=[['today','Heute',I.today],['up','Demnächst',I.up],['cal','Kalender',I.cal],['proj','Projekte',I.proj],['stat','Fortschritt',I.chart],['set','Einstellungen',I.gear.replace('width="18" height="18"','width="24" height="24"')]];
   {const ub=$('#undobtn');ub.innerHTML=I.undo;ub.hidden=!undoSt.length}
@@ -2089,7 +2087,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(rollov
 
 /* ---------- Wochenraster: Zoom, Scroll, Dauer ziehen ---------- */
 function setZoom(z,px,py){
-  z=Math.max(.6,Math.min(3,z));const z0=S.wgZoom,w=$('.wgs');S.wgZoom=z;if(!w)return;
+  z=Math.max(1,Math.min(3,z));const z0=S.wgZoom,w=$('.wgs');S.wgZoom=z;if(!w)return;
   const r=w.getBoundingClientRect(),ax=px==null?w.clientWidth/2:px-r.left,ay=py==null?w.clientHeight/2:py-r.top;
   const cy=w.scrollTop+ay,cx=w.scrollLeft+ax;
   w.style.setProperty('--z',z);w.classList.toggle('zl',z>=1.5);
@@ -2116,11 +2114,23 @@ function fitGrid(){
     });
   });
 }
-const baseH=()=>window.innerWidth>=780?60:36;
-function fixWg(w){w.style.setProperty('--cw',Math.max(30,(w.clientWidth-52)/7)+'px');fitGrid()}
+let WGH=36,DAYH=52;
+const baseH=()=>WGH;
+function fitDay(){
+  document.querySelectorAll('.dg').forEach(g=>{
+    const top=g.getBoundingClientRect().top+window.scrollY,sc=g.closest('.tleft,.mc-right,#app');
+    DAYH=Math.max(20,Math.min(60,(window.innerHeight-(g.getBoundingClientRect().top)-16)/24));
+    if(g.getBoundingClientRect().top>window.innerHeight*.6)DAYH=Math.max(DAYH,26);
+    g.style.setProperty('--hpx','calc('+DAYH+'px*var(--z,1))');
+  });
+}
+function fixWg(w){
+  const hd=(w.querySelector('.wgcorner')?w.querySelector('.wgcorner').offsetHeight:34)+(w.querySelector('.wga0')?w.querySelector('.wga0').offsetHeight:30);
+  WGH=Math.max(16,(w.clientHeight-hd-2)/24);w.style.setProperty('--hpx','calc('+WGH+'px*var(--z,1))');
+  w.style.setProperty('--cw',Math.max(30,(w.clientWidth-52)/7)+'px');fitGrid()}
 let lastWide=isWide();
-window.addEventListener('resize',()=>{if(isWide()!==lastWide){lastWide=isWide();if(S.tab==='today'&&!S.q.trim()){render();return}}const w=$('.wgs');if(w)fixWg(w);else if($('.dg'))fitGrid()});
-const dayH=()=>window.innerWidth>=780?64:52;
+window.addEventListener('resize',()=>{if(isWide()!==lastWide){lastWide=isWide();if(S.tab==='today'&&!S.q.trim()){render();return}}const w=$('.wgs');if(w)fixWg(w);else if($('.dg')){fitDay();fitGrid()}});
+const dayH=()=>DAYH*(S.dayZoom||1);
 const hpxOf=blk=>blk.closest('.dg')?dayH():baseH()*S.wgZoom;
 function setH(blk,nd){
   if(blk.classList.contains('wgb'))blk.style[blk.classList.contains('open')?'minHeight':'height']=`max(8px,calc(var(--hpx)*${nd/60} - 1px))`;
@@ -2306,6 +2316,7 @@ document.addEventListener('click',e=>{
     case 'new':taskSheet(null,Object.assign(newDefaults(el.dataset.due),el.dataset.time?{time:el.dataset.time}:{}));break;
     case 'tlcell':{const r=el.getBoundingClientRect(),px=+el.dataset.px;const m=Math.min(1380,+el.dataset.lo*60+Math.floor((e.clientY-r.top)/px*4)*15);taskSheet(null,{due:el.dataset.d,time:fromMin(m),dur:data.settings.dur||60});break}
     case 'wgcell':{const r=el.getBoundingClientRect(),k=+el.dataset.n,lo=+el.dataset.lo;const m=Math.min(1380,lo*60+Math.floor((e.clientY-r.top)/(r.height/k)*4)*15);taskSheet(null,{due:el.dataset.d,time:fromMin(m),dur:data.settings.dur||60});break}
+    case 'dzoom':{const z=Math.max(1,Math.min(3,(S.dayZoom||1)*(+el.dataset.v>0?1.3:1/1.3)));S.dayZoom=Math.abs(z-1)<.05?1:z;document.querySelectorAll('.dg').forEach(g=>g.style.setProperty('--z',S.dayZoom));fitGrid();break}
     case 'wgzoom':setZoom(S.wgZoom*(+el.dataset.v>0?1.3:1/1.3));break;
     case 'upmode':S.upMode=el.dataset.v;render();break;
     case 'upstyle':S.upStyle=el.dataset.v;render();break;
