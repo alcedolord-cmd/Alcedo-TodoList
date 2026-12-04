@@ -432,6 +432,10 @@ textarea.authin{resize:vertical;font:12.5px/1.4 ui-monospace,Menlo,Consolas,mono
 .acti svg{width:14px;height:14px}
 .actt small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
 @media(min-width:780px){body.projw.projs #app{max-width:none}body.projs .pcols{gap:32px}}
+html,.tside,.mc-right,.wgs{scrollbar-width:thin}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+.tside::-webkit-scrollbar,.mc-right::-webkit-scrollbar,.wgs::-webkit-scrollbar{width:6px;height:6px}
+.tside::-webkit-scrollbar-thumb,.mc-right::-webkit-scrollbar-thumb,.wgs::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
 .dzbar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 .btnside{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);min-height:34px}
 .btnside svg{transform:rotate(180deg)}
@@ -2118,9 +2122,11 @@ let WGH=36,DAYH=52;
 const baseH=()=>WGH;
 function fitDay(){
   document.querySelectorAll('.dg').forEach(g=>{
-    const top=g.getBoundingClientRect().top+window.scrollY,sc=g.closest('.tleft,.mc-right,#app');
-    DAYH=Math.max(20,Math.min(60,(window.innerHeight-(g.getBoundingClientRect().top)-16)/24));
-    if(g.getBoundingClientRect().top>window.innerHeight*.6)DAYH=Math.max(DAYH,26);
+    const sc=g.closest('.tside,.mc-right'),gr=g.getBoundingClientRect();
+    let avail;
+    if(sc&&getComputedStyle(sc).overflowY!=='visible'){avail=sc.clientHeight-(gr.top-sc.getBoundingClientRect().top+sc.scrollTop)-70}
+    else avail=window.innerHeight-gr.top-16;
+    DAYH=Math.max(11,Math.min(80,avail/24));
     g.style.setProperty('--hpx','calc('+DAYH+'px*var(--z,1))');
   });
 }
