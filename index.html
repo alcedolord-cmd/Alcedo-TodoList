@@ -436,6 +436,7 @@ html,.tside,.mc-right,.wgs{scrollbar-width:thin}
 ::-webkit-scrollbar-button{display:none;width:0;height:0}
 .tside::-webkit-scrollbar,.mc-right::-webkit-scrollbar,.wgs::-webkit-scrollbar{width:6px;height:6px}
 .tside::-webkit-scrollbar-thumb,.mc-right::-webkit-scrollbar-thumb,.wgs::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+.pcr{display:flex;align-items:center;gap:8px}.pcadd{width:28px;height:28px;margin:-4px -4px -4px 0;color:var(--accent)}.pcadd svg{width:18px;height:18px}
 .dzbar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
 .btnside{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);min-height:34px}
 .btnside svg{transform:rotate(180deg)}
@@ -1483,10 +1484,10 @@ function vProjects(){
     let h=`<button class="back" data-act="projlist">${I.l} Projekte</button>`+head(`${pdot(p)} ${esc(p.name)}`,`${op.length} offen${p.space?' · geteilt':''}`,
       p.id!=='inbox'?`<button class="btnlink" data-act="projedit" data-id="${p.id}">Bearbeiten</button>`:'');
     const one=op.filter(t=>!t.repeat),rep=op.filter(t=>t.repeat);
-    const col=(ti,arr,em)=>`<div class="pcol"><div class="pch"><b>${ti}</b><span>${arr.length}</span></div>${arr.length?list(arr,{hideProj:true}):`<div class="pcem">${em}</div>`}</div>`;
-    h+=`<div class="pcols">${col('Einmalig',one,'Keine einmaligen Aufgaben')}${col('Wiederholend',rep,'Keine wiederholenden Aufgaben')}</div>`;
+    const col=(ti,arr,em,rp)=>`<div class="pcol"><div class="pch"><b>${ti}</b><span class="pcr"><span>${arr.length}</span><button class="iconbtn pcadd" data-act="new" data-type="todo"${rp?' data-rep="1"':''} aria-label="Aufgabe hinzufügen" title="Aufgabe hinzufügen">${I.plus}</button></span></div>${arr.length?list(arr,{hideProj:true}):`<div class="pcem">${em}</div>`}</div>`;
+    h+=`<div class="pcols">${col('Einmalig',one,'Keine einmaligen Aufgaben')}${col('Wiederholend',rep,'Keine wiederholenden Aufgaben',1)}</div>`;
     const tm=data.tasks.filter(t=>t.project===p.id&&isWeek(t)).sort(byTime);
-    if(tm.length)h+=`<div class="sec"><span>Termine</span></div>`+list(tm,{hideProj:true});
+    h+=`<div class="sec"><span>Termine</span><button class="iconbtn" style="width:30px;height:30px" data-act="new" data-type="termin" aria-label="Termin hinzufügen" title="Termin hinzufügen">${I.plus}</button></div>`+(tm.length?list(tm,{hideProj:true}):`<div class="sub" style="padding:8px 0">Keine Termine</div>`);
     if(dn.length){h+=`<button class="btnlink" data-act="showdone">${S.showDone?'Erledigte ausblenden':`Erledigte anzeigen (${dn.length})`}</button>`;if(S.showDone)h+=list(dn,{hideProj:true})}
     if(p.space){
       if(isWide())return `<button class="iconbtn rside ${S.actSide?'on':''}" data-act="actside" aria-pressed="${S.actSide}" aria-label="Aktivität ein-/ausblenden" title="Aktivität ein-/ausblenden">${I.sideR}</button><div class="tsplit ${S.actSide?'':'closed'}"><div class="tleft">${h}</div><aside class="tside"><div class="tsh"><b>Aktivität</b><button class="iconbtn" data-act="actside" aria-label="Schließen">${I.x}</button></div>${actHtml(p)}</aside></div>`;
@@ -2319,7 +2320,7 @@ document.addEventListener('click',e=>{
     case 'calmode':S.calMode=el.dataset.v;render();break;
     case 'toggle':toggle(id);break;
     case 'edit':taskSheet(id);break;
-    case 'new':taskSheet(null,Object.assign(newDefaults(el.dataset.due),el.dataset.time?{time:el.dataset.time}:{}));break;
+    case 'new':taskSheet(null,Object.assign(newDefaults(el.dataset.due),el.dataset.time?{time:el.dataset.time}:{},el.dataset.type==='termin'?{type:'termin',due:today()}:el.dataset.type==='todo'?{type:'todo'}:{},el.dataset.rep?{repeat:'daily',due:today()}:{}));break;
     case 'tlcell':{const r=el.getBoundingClientRect(),px=+el.dataset.px;const m=Math.min(1380,+el.dataset.lo*60+Math.floor((e.clientY-r.top)/px*4)*15);taskSheet(null,{due:el.dataset.d,time:fromMin(m),dur:data.settings.dur||60});break}
     case 'wgcell':{const r=el.getBoundingClientRect(),k=+el.dataset.n,lo=+el.dataset.lo;const m=Math.min(1380,lo*60+Math.floor((e.clientY-r.top)/(r.height/k)*4)*15);taskSheet(null,{due:el.dataset.d,time:fromMin(m),dur:data.settings.dur||60});break}
     case 'dzoom':{const z=Math.max(1,Math.min(3,(S.dayZoom||1)*(+el.dataset.v>0?1.3:1/1.3)));S.dayZoom=Math.abs(z-1)<.05?1:z;document.querySelectorAll('.dg').forEach(g=>g.style.setProperty('--z',S.dayZoom));fitGrid();break}
