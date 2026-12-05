@@ -449,6 +449,25 @@ html,.tside,.mc-right,.wgs{scrollbar-width:thin}
 #bot.sleep .bzz{animation:bzz 2.4s ease-in infinite}
 #bot.sleep .bzz:nth-of-type(2){animation-delay:.8s}#bot.sleep .bzz:nth-of-type(3){animation-delay:1.6s}
 @keyframes bzz{0%{opacity:0;transform:translate(0,10px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(18px,-40px) scale(1.2)}}
+#bot .btools{position:absolute;right:4px;bottom:4px;display:flex;gap:6px;z-index:4}
+#bot .bt{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(10,16,40,.22);padding:0}
+#bot .bt.off{opacity:.5}
+#botchat{position:fixed;z-index:31;display:none;flex-direction:column;width:348px;max-width:calc(100vw - 24px);height:min(470px,calc(100vh - 28px));background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 44px rgba(10,16,40,.32);overflow:hidden}
+#botchat.on{display:flex}
+#botchat .bch{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--line);font-size:15px}
+#botchat .bch button{border:0;background:none;color:var(--muted,#888);font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+#bcmsgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bcm{max-width:88%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.45;word-wrap:break-word}
+.bcm.bot{align-self:flex-start;background:var(--bg,#f2f2f2);border:1px solid var(--line)}
+.bcm.me{align-self:flex-end;background:var(--accent,#2f6bff);color:#fff}
+.bcm ul{margin:6px 0 6px 16px;padding:0}.bcm li{margin:2px 0}.bcm .bcs{font-size:12.5px;color:var(--muted,#888);margin:4px 0}
+.bcq{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px 2px}
+.bcq button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:5px 10px;font-size:12.5px;cursor:pointer}
+#bcf{display:flex;gap:6px;padding:10px 12px 12px;align-items:center}
+#bcin{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg,#fff);color:var(--text);border-radius:999px;padding:9px 13px;font-size:14px}
+#bcf button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font-size:16px;padding:0}
+#bcsend{background:var(--accent,#2f6bff)!important;color:#fff!important;border-color:transparent!important}
+#bcmic.rec{background:#e5484d!important;color:#fff!important}
 #botsay{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,6px) scale(.9);width:max-content;max-width:250px;background:var(--surface,#fff);color:var(--text,#111);border:1px solid var(--line);border-radius:14px;padding:9px 13px;font-size:13px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 #botsay.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #botsay:after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:inherit;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
@@ -4726,10 +4745,14 @@ function botSleep(){botStop();botState='sleep';botEl.classList.add('sleep');if(b
 function botMount(){
   if(botEl)return;
   botEl=document.createElement('div');botEl.id='bot';
-  botEl.innerHTML='<div id="botsay" role="status"></div><div id="bstage"><canvas id="bcan"></canvas><img id="bimg" alt="" draggable="false"><span class="bzz">z</span><span class="bzz">Z</span><span class="bzz">z</span></div>';
+  botEl.innerHTML='<div id="botsay" role="status"></div><div id="bstage"><canvas id="bcan"></canvas><img id="bimg" alt="" draggable="false"><span class="bzz">z</span><span class="bzz">Z</span><span class="bzz">z</span></div><div class="btools"><button type="button" class="bt" id="bbchat" aria-label="Mit dem Assistenten chatten" title="Chat">💬</button><button type="button" class="bt" id="bbvoice" aria-label="Stimme an oder aus" title="Stimme">🔊</button></div>';
   document.body.appendChild(botEl);botImg=botEl.querySelector('#bimg');botShow('wave',0);
   try{if(window.NAO3D&&window.NAOB64){bot3=new NAO3D(botEl.querySelector('#bcan'),window.NAOB64,{fps:30,top:2.17,bot:.72,wn:1.25,onready:m=>{bot3ok=true;botEl.classList.add('b3');bot3w=0;try{fitBot()}catch(e){}botIdle()}})}}catch(e){bot3=null;bot3ok=false}
-  botEl.addEventListener('click',()=>{botAct();const r=[['wave',botTip()],['explain',botTip()],['idea','Hmm, lass mich überlegen … Ich hab’s!'],['done','Alles klar!']][Math.floor(Math.random()*4)];botPlay(r[0]);botSay(r[1])});
+  botEl.addEventListener('click',()=>{botAct();const r=[['wave',botTip()],['explain',botTip()],['idea','Hmm, lass mich überlegen … Ich hab’s!'],['done','Alles klar!']][Math.floor(Math.random()*4)];botPlay(r[0]);botSay(r[1]);botSpeak(r[1],{anim:false})});
+  chatBuild();
+  const bv=botEl.querySelector('#bbvoice'),vi=()=>{const on=voiceOn();bv.textContent=on?'🔊':'🔇';bv.classList.toggle('off',!on);bv.style.display='speechSynthesis' in window?'':'none'};vi();
+  botEl.querySelector('#bbchat').addEventListener('click',e=>{e.stopPropagation();botAct();chatToggle()});
+  bv.addEventListener('click',e=>{e.stopPropagation();data.settings.botVoice=!voiceOn();save();if(!voiceOn()){try{speechSynthesis.cancel()}catch(x){}}else botSpeak('Ich kann jetzt sprechen.');vi()});
   ['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>botAct(),{passive:true}));
   setInterval(()=>{
     if(!botEl||botEl.style.display==='none')return;
@@ -4737,6 +4760,133 @@ function botMount(){
     if(idle>12*60*1000&&botState!=='sleep'){botSleep();botSay('Zzz …',6000)}
     else if(idle>5*60*1000&&idle<=12*60*1000&&botState!=='bored'&&botState!=='sleep'){botPlay('search',{loop:true,state:'bored',dur:650});botSay('Mir ist so langweilig …',6000);setTimeout(()=>{if(botState==='bored')botSay('Hat jemand Aufgaben für mich?',5000)},20000)}
   },15000);
+}
+/* ---------- Assistent: Stimme & Chat (Regeln lokal, ohne Cloud) ---------- */
+const BCH={msgs:[],pending:null,mic:null,spk:null};
+const voiceOn=()=>data.settings.botVoice!==false&&'speechSynthesis' in window;
+function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang));return v.find(x=>/natural|online|google|katja|anna|vicki|marlene|hedda/i.test(x.name))||v[0]||null}catch(e){return null}}
+function botSpeak(txt,o){
+  if(!voiceOn()||!txt)return;o=o||{};
+  try{speechSynthesis.cancel();clearInterval(BCH.spk);
+    const u=new SpeechSynthesisUtterance(String(txt).replace(/[•·→]/g,',').replace(/\s+/g,' '));u.lang='de-DE';const v=pickVoice();if(v)u.voice=v;u.rate=1.03;u.pitch=1.08;
+    const done=()=>{clearInterval(BCH.spk);if(o.anim!==false&&botState==='play')botIdle()};
+    u.onstart=()=>{if(o.anim!==false){botPlay('explain');BCH.spk=setInterval(()=>{if(botState==='play')botPlay('explain')},3800)}};
+    u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){}
+}
+const pad2=n=>String(n).padStart(2,'0');
+const fmtT=t=>(t.time?t.time+' ':'')+t.title+(t.prio<4&&!isWeek(t)?' (P'+t.prio+')':'');
+const dayName=d=>d===today()?'heute':d===addDays(today(),1)?'morgen':WD[fromIso(d).getDay()]+' '+fromIso(d).getDate()+'.'+(fromIso(d).getMonth()+1)+'.';
+function chatDay(q){return /übermorgen/.test(q)?addDays(today(),2):/\bmorgen\b/.test(q)&&!/guten morgen/.test(q)?addDays(today(),1):today()}
+function dayItems(D){return on(D).filter(x=>!x.done)}
+function overdueItems(){const t=today();return open().filter(x=>x.due&&x.due<t&&!isWeek(x))}
+/* Tagesplan: legt Aufgaben ohne Uhrzeit in freie Lücken, nach Priorität */
+function planFor(D){
+  const t=new Date(),isT=D===today();
+  let cur=Math.max(8*60,isT?Math.ceil((t.getHours()*60+t.getMinutes()+5)/15)*15:0),end=Math.max(19*60,cur+60);
+  const busy=on(D).filter(x=>!x.done&&x.time).map(x=>[toMin(x.time),toMin(x.time)+(x.dur||30)]).sort((a,b)=>a[0]-b[0]);
+  const c=data.tasks.filter(x=>!x.done&&!isWeek(x)&&!x.time&&(x.due===D||(isT&&x.due&&x.due<D)||(!x.due&&false))).sort((a,b)=>((a.due<D?0:1)-(b.due<D?0:1))||(a.prio-b.prio)||a.title.localeCompare(b.title));
+  const out=[],skipped=[];
+  for(const x of c){
+    const dur=Math.max(15,x.dur||30);let s=cur,ok=false;
+    for(let g=0;g<40;g++){const hit=busy.find(b=>s<b[1]&&s+dur>b[0]);if(hit){s=hit[1];continue}ok=true;break}
+    if(!ok||s+dur>end){skipped.push(x);continue}
+    out.push({id:x.id,time:fromMin(s),dur,t:x,over:!!(x.due&&x.due<D)});busy.push([s,s+dur]);busy.sort((a,b)=>a[0]-b[0]);cur=s+dur+5;
+  }
+  return {D,out,skipped,fixed:on(D).filter(x=>!x.done&&x.time).sort(byTime)};
+}
+function chatAdd(role,html,plain){BCH.msgs.push({role,html,plain});if(BCH.msgs.length>60)BCH.msgs.shift();chatRender()}
+function chatRender(){
+  const L=document.querySelector('#bcmsgs');if(!L)return;
+  L.innerHTML=BCH.msgs.map(m=>`<div class="bcm ${m.role}">${m.html}</div>`).join('');L.scrollTop=L.scrollHeight;
+}
+function botReply(html,plain,anim){chatAdd('bot',html,plain);if(anim)botPlay(anim);botSpeak(plain||html.replace(/<[^>]+>/g,' '),{anim:false})}
+function listHtml(arr){return '<ul>'+arr.map(x=>'<li>'+esc(fmtT(x))+'</li>').join('')+'</ul>'}
+function chatHandle(raw){
+  const q=cnorm(raw);if(!q)return;
+  chatAdd('me',esc(raw));
+  const yes=/^(ja|jap|jo|klar|ok|okay|mach|mach das|gerne|bitte|eintragen|trag ein|passt|los)\b/.test(q),no=/^(nein|nee|nö|lieber nicht|abbrechen|stopp|stop)\b/.test(q);
+  const P=BCH.pending;
+  if(P&&yes){BCH.pending=null;return P.run()}
+  if(P&&no){BCH.pending=null;return botReply('Okay, ich lasse alles wie es ist.','Okay, ich lasse alles wie es ist.')}
+  const nm=(data.settings.name||'').split(' ')[0];
+  if(/^(hallo|hi|hey|moin|servus|guten (morgen|tag|abend))\b/.test(q)){const t=botTip();return botReply(esc(t),t,'wave')}
+  if(/\b(hilfe|was kannst du|was kann ich|befehle)\b/.test(q))return botReply('Ich kann: <b>„Plane meinen Tag“</b>, <b>„Was steht heute an?“</b>, <b>„Was ist überfällig?“</b>, <b>„Was soll ich zuerst machen?“</b>, <b>„Neue Aufgabe: Zahnarzt anrufen morgen 9 Uhr P2“</b> und <b>„Hake Einkaufen ab“</b>.','Ich kann deinen Tag planen, dir sagen was ansteht, Überfälliges zeigen, Vorschläge machen, neue Aufgaben anlegen und Aufgaben abhaken.','explain');
+  /* neue Aufgabe */
+  let m=raw.match(/^\s*(?:(?:neue|neuen)\s+(?:aufgabe|termin|todo)|erinnere\s+mich\s+(?:an|daran|dass|,)?|füge?\s+(?:eine\s+)?(?:aufgabe\s+)?hinzu|trag(?:e)?\s+(?:eine\s+)?(?:aufgabe\s+)?ein|aufgabe)\s*[:,-]?\s*(.+)$/i);
+  if(m){const r=parse(m[1]);if(!r.title)return botReply('Wie soll die Aufgabe heißen?','Wie soll die Aufgabe heißen?');
+    const p=data.projects.find(p=>p.id===r.project);
+    const task=Object.assign({id:uid(),title:r.title,type:'todo',note:'',done:false,due:r.due||(r.time?today():null),time:r.time||'',dur:r.dur||30,prio:r.prio||4,project:r.project||'inbox',repeat:r.repeat||'',sub:[],created:today(),by:SESS&&SESS.uid||null,byn:SESS&&SESS.name||null});
+    data.tasks.push(task);commit();
+    const w=[task.due?dayName(task.due):'',task.time?task.time+' Uhr':'',task.prio<4?'P'+task.prio:'',p?'#'+p.name:''].filter(Boolean).join(', ');
+    return botReply(`Angelegt: <b>${esc(task.title)}</b>${w?' ('+esc(w)+')':''}.`,'Angelegt: '+task.title+(w?', '+w:'')+'.','done')}
+  /* abhaken */
+  m=q.match(/^(?:hake|hak|setze?|markiere?|streiche?)\s+(.+?)\s*(?:ab|als erledigt|erledigt|durch)?$/)||q.match(/^(.+?)\s+(?:ist\s+)?(?:erledigt|fertig)$/);
+  if(m&&!/^(alles|meinen tag)$/.test(m[1])){
+    const key=m[1].replace(/^(die|den|das|aufgabe|termin)\s+/,'');
+    const c=open().filter(x=>!isWeek(x)&&(cnorm(x.title).includes(key)||key.includes(cnorm(x.title))));
+    if(c.length===1){toggle(c[0].id);return botReply(`Abgehakt: <b>${esc(c[0].title)}</b>.`,'Abgehakt: '+c[0].title,null)}
+    if(c.length>1)return botReply('Welche meinst du?'+listHtml(c.slice(0,5)),'Welche meinst du? '+c.slice(0,5).map(x=>x.title).join(', '));
+    return botReply('Diese Aufgabe finde ich nicht.','Diese Aufgabe finde ich nicht.')}
+  /* Tagesplan */
+  if(/\b(plan|plane|planen|einplanen|sortier\w*|organisier\w*|ordne|strukturier\w*|tagesplan)\b/.test(q)){
+    const D=chatDay(q),pl=planFor(D);
+    if(!pl.out.length&&!pl.skipped.length)return botReply(`Für ${dayName(D)} habe ich keine offenen Aufgaben ohne Uhrzeit.${pl.fixed.length?' Du hast schon '+pl.fixed.length+' Termine.':''}`,`Für ${dayName(D)} gibt es nichts mehr einzuplanen.`,'idea');
+    const rows=pl.out.map(o=>`<li><b>${o.time}</b> ${esc(o.t.title)}${o.t.prio<4?' (P'+o.t.prio+')':''}${o.over?' <i>überfällig</i>':''}</li>`).join('');
+    const fx=pl.fixed.length?`<div class="bcs">Feste Termine: ${pl.fixed.map(x=>esc(x.time+' '+x.title)).join(', ')}</div>`:'';
+    const sk=pl.skipped.length?`<div class="bcs">Passt nicht mehr hinein: ${pl.skipped.map(x=>esc(x.title)).join(', ')}</div>`:'';
+    const plain=`So plane ich ${dayName(D)}: `+pl.out.slice(0,6).map(o=>o.time+' '+o.t.title).join(', ')+(pl.out.length>6?' und mehr':'')+'. Soll ich das eintragen?';
+    BCH.pending={run:()=>{pl.out.forEach(o=>{const x=data.tasks.find(z=>z.id===o.id);if(x){x.time=o.time;x.dur=o.dur;if(!x.due||x.due<D)x.due=D}});commit();botReply('Eingetragen. Im Tagesablauf siehst du jetzt alles in Reihenfolge.','Eingetragen. Im Tagesablauf siehst du jetzt alles in Reihenfolge.','done')}};
+    return botReply(`Mein Vorschlag für ${dayName(D)}:<ul>${rows}</ul>${fx}${sk}<b>Soll ich das eintragen?</b>`,plain,'idea')}
+  /* überfällig */
+  if(/überfällig|verpasst|liegen geblieben|rückstand/.test(q)){
+    const od=overdueItems();if(!od.length)return botReply('Nichts überfällig. Sehr gut!','Nichts überfällig. Sehr gut!','done');
+    BCH.pending={run:()=>{od.forEach(x=>{const d=data.tasks.find(z=>z.id===x.id);if(d)d.due=today()});commit();botReply('Alles auf heute verschoben.','Alles auf heute verschoben.','work')}};
+    return botReply(`Überfällig sind ${od.length}:${listHtml(od.slice(0,8))}<b>Soll ich alles auf heute verschieben?</b>`,`Überfällig sind ${od.length} Aufgaben. Soll ich sie auf heute verschieben?`,'explain')}
+  /* Vorschlag */
+  if(/vorschlag|vorschläge|tipp|empfiehl|womit|zuerst|anfangen|beginnen|soll ich|priorit/.test(q)){
+    const D=today(),c=data.tasks.filter(x=>!x.done&&!isWeek(x)&&x.due&&x.due<=D).sort((a,b)=>(a.prio-b.prio)||(a.due<b.due?-1:1));
+    const t=new Date(),nowM=t.getHours()*60+t.getMinutes(),nx=on(D).filter(x=>!x.done&&x.time&&toMin(x.time)>=nowM).sort(byTime)[0];
+    let s='';if(c[0])s+=`Fang mit <b>${esc(c[0].title)}</b> an${c[0].prio<4?' (P'+c[0].prio+')':''}${c[0].due<D?', das ist überfällig':''}. `;
+    if(c.length>1)s+=`Danach: ${esc(c.slice(1,3).map(x=>x.title).join(', '))}. `;
+    if(nx)s+=`Dein nächster Termin ist um ${nx.time}: ${esc(nx.title)}.`;
+    if(!s)s='Du hast heute nichts Dringendes. Plane etwas Neues oder mach Pause!';
+    return botReply(s,s.replace(/<[^>]+>/g,''),'idea')}
+  /* was steht an */
+  if(/(was|welche).*(an|ansteht|steht|offen|habe ich|aufgaben|termine)|\bheute\b|\bmorgen\b|übermorgen|agenda|tagesablauf/.test(q)){
+    const D=chatDay(q),L=dayItems(D).sort(byTime),od=D===today()?overdueItems():[];
+    if(!L.length&&!od.length)return botReply(`Für ${dayName(D)} steht nichts an.`,`Für ${dayName(D)} steht nichts an.`,'done');
+    const plain=`${dayName(D)} stehen ${L.length} Dinge an`+(od.length?` und ${od.length} sind überfällig`:'')+'. '+L.slice(0,5).map(x=>(x.time?x.time+' ':'')+x.title).join(', ');
+    return botReply(`<b>${dayName(D)[0].toUpperCase()+dayName(D).slice(1)}</b> (${L.length}):${listHtml(L.slice(0,10))}${od.length?`<div class="bcs">Überfällig: ${od.length}</div>`:''}`,plain,'explain')}
+  if(/danke|super|toll|cool/.test(q))return botReply('Gern geschehen!','Gern geschehen!','wave');
+  return botReply('Das habe ich noch nicht verstanden. Frag mich zum Beispiel: <b>„Plane meinen Tag“</b>, <b>„Was steht heute an?“</b> oder <b>„Neue Aufgabe: Wäsche waschen morgen P3“</b>. Tippe auf <b>Hilfe</b> für alle Befehle.','Das habe ich noch nicht verstanden. Sag Hilfe für alle Befehle.','search');
+}
+const cnorm=s=>s.toLowerCase().replace(/[.!?;]+/g,' ').replace(/\s+/g,' ').trim();
+function chatToggle(v){
+  const c=document.querySelector('#botchat');if(!c)return;const on=v==null?!c.classList.contains('on'):v;c.classList.toggle('on',on);
+  if(on){if(!BCH.msgs.length){const nm=(data.settings.name||'').split(' ')[0];chatAdd('bot',`Hallo${nm?' '+esc(nm):''}! Schreib oder sprich mit mir. Zum Beispiel <b>„Plane meinen Tag“</b>.`)}
+    fitBot();setTimeout(()=>{const i=document.querySelector('#bcin');if(i)i.focus()},50)}
+  else{try{speechSynthesis.cancel()}catch(e){}}
+}
+function chatMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return botReply('Spracheingabe gibt es in diesem Programm leider nicht. Tippe deine Nachricht.','Spracheingabe gibt es hier leider nicht. Tippe deine Nachricht.');
+  if(BCH.mic){try{BCH.mic.stop()}catch(e){}return}
+  const r=new SR();r.lang='de-DE';r.interimResults=false;BCH.mic=r;const b=document.querySelector('#bcmic');if(b)b.classList.add('rec');
+  r.onresult=e=>{const t=e.results[0][0].transcript;chatHandle(t)};
+  r.onerror=e=>{chatAdd('bot','Das Mikrofon konnte nicht starten ('+esc(e.error||'Fehler')+'). Du kannst auch tippen.')};
+  r.onend=()=>{BCH.mic=null;if(b)b.classList.remove('rec')};
+  try{r.start()}catch(e){BCH.mic=null;if(b)b.classList.remove('rec')}
+}
+function chatBuild(){
+  if(document.querySelector('#botchat'))return;
+  const d=document.createElement('div');d.id='botchat';
+  d.innerHTML=`<div class="bch"><b>Assistent</b><button type="button" id="bcx" aria-label="Chat schließen">×</button></div><div id="bcmsgs" role="log" aria-live="polite"></div><div class="bcq"><button type="button" data-q="Plane meinen Tag">Tag planen</button><button type="button" data-q="Was steht heute an?">Heute</button><button type="button" data-q="Was ist überfällig?">Überfällig</button><button type="button" data-q="Was soll ich zuerst machen?">Vorschlag</button><button type="button" data-q="Hilfe">Hilfe</button></div><form id="bcf" autocomplete="off"><button type="button" id="bcmic" aria-label="Sprechen">🎤</button><input id="bcin" placeholder="Schreib dem Assistenten …" aria-label="Nachricht"><button type="submit" id="bcsend" aria-label="Senden">➤</button></form>`;
+  document.body.appendChild(d);
+  d.querySelector('#bcx').onclick=()=>chatToggle(false);
+  d.querySelector('#bcmic').onclick=chatMic;
+  d.querySelector('#bcf').onsubmit=e=>{e.preventDefault();const i=d.querySelector('#bcin'),v=i.value.trim();if(!v)return;i.value='';botAct();chatHandle(v)};
+  d.querySelectorAll('.bcq button').forEach(b=>b.onclick=()=>{botAct();chatHandle(b.dataset.q)});
+  d.addEventListener('keydown',e=>{if(e.key==='Escape')chatToggle(false)});
 }
 function botAct(){
   const was=Date.now()-botLast;botLast=Date.now();
@@ -4761,7 +4911,7 @@ function botH(){
   return Math.round(botW()/(bot3ok?1.12:BOTAR));
 }
 function fitBot(){
-  if(!botOn()){if(botEl){botEl.style.display='none';if(bot3)bot3.paused=true}return}
+  if(!botOn()){const c0=document.querySelector('#botchat');if(c0)c0.classList.remove('on');if(botEl){botEl.style.display='none';if(bot3)bot3.paused=true}return}
   botMount();
   const foot=document.querySelector('.sbfoot'),sb=$('#sb');
   if(!foot||!sb||document.body.classList.contains('sbc')){botEl.style.display='none';if(bot3)bot3.paused=true;return}
@@ -4770,7 +4920,8 @@ function fitBot(){
   const sp=document.querySelector('.botsp');if(sp&&Math.abs(sp.offsetHeight-(H+10))>1)sp.style.height=(H+10)+'px';
   const first=!botEl.dataset.shown,W=botW(),r=sb.getBoundingClientRect();
   botEl.style.display='block';botEl.style.height=H+'px';botEl.style.width=W+'px';
-  botEl.style.left=(r.left+(r.width-W)/2)+'px';if(bot3ok){if(bot3w!==W||bot3h!==H){bot3w=W;bot3h=H;bot3.resize(W,Math.round(H*1.25))}bot3.paused=false}botEl.style.bottom=(window.innerHeight-fr.top+6)+'px';
+  botEl.style.left=(r.left+(r.width-W)/2)+'px';const ch=document.querySelector('#botchat');if(ch&&ch.classList.contains('on')){ch.style.left=Math.round(r.right+12)+'px';ch.style.bottom='14px'}
+  if(bot3ok){if(bot3w!==W||bot3h!==H){bot3w=W;bot3h=H;bot3.resize(W,Math.round(H*1.25))}bot3.paused=false}botEl.style.bottom=(window.innerHeight-fr.top+6)+'px';
   if(first){botEl.dataset.shown='1';setTimeout(()=>{botPlay('wave');botSay(botTip())},1200)}
 }
 window.addEventListener('resize',()=>{try{fitBot()}catch(e){}});
