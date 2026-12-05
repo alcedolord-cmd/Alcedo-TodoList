@@ -1,5 +1,10 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Aufgaben</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -599,6 +604,8 @@ body.vivid .wgb.fr.done .wgfc{background:#fff}
 .sec.today{color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){#alarm{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.18)}}.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
 </style>
+</head>
+<body>
 
 <div id="topbar"><label class="sq"><span class="sqi"></span><input id="gs" type="search" placeholder="Suchen: Aufgaben, Termine, Projekte" autocomplete="off" aria-label="Suche"><button type="button" id="gsx" data-act="sclear" aria-label="Suche leeren" hidden></button><kbd>Strg K</kbd></label><button type="button" id="bellbtn" class="iconbtn bellb" data-act="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen"></button><button type="button" id="undobtn" class="iconbtn" data-act="undo" aria-label="Rückgängig (Strg Z)" title="Rückgängig (Strg Z)" hidden></button></div>
 <div id="np" role="dialog" aria-label="Benachrichtigungen" hidden></div>
@@ -5002,7 +5009,7 @@ function applyTheme(){
 try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme())}catch(e){}
 try{new MutationObserver(()=>applyTheme()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
 
-function load(){try{const r=sessionStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.tasks&&d.projects)return d}}catch(e){}return seed()}
+function load(){try{const r=sessionStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.tasks&&d.projects)return d}}catch(e){}return {projects:[{id:'inbox',name:'Eingang',color:'#7b7570'}],tasks:[],demoWeek:true,plan1:true,logSeed:true,noemoji:true}}
 let undoSt=[],redoSt=[],lastSnap=null;
 const snapNow=()=>JSON.stringify({tasks:data.tasks,projects:data.projects,log:data.log,snoozes:data.snoozes});
 function save(){try{sessionStorage.setItem(KEY,JSON.stringify(data))}catch(e){}lastSnap=snapNow();cloudDirty()}
@@ -5780,6 +5787,7 @@ function alarmBeep(){
   try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(e){}
 }
 function alarm(title,body,taskId){
+  try{window.nativeApp&&window.nativeApp.focus()}catch(e){}
   const el=document.createElement('div');el.className='alc';
   const n=new Date();
   el.innerHTML=`<div class="lbl">Dringende Erinnerung · ${pad(n.getHours())}:${pad(n.getMinutes())}</div><b>${esc(title)}</b><span>${esc(body)}</span><div class="alb">${taskId&&!isWk(taskId)?`<button class="pri" data-act="adone" data-id="${taskId}">✓ Als erledigt markieren</button>`:'<button class="pri" data-act="aok">OK</button>'}</div>`;
@@ -6218,3 +6226,5 @@ checkReminders();
 cloudBoot();
 })();
 </script>
+</body>
+</html>
