@@ -449,6 +449,7 @@ html,.tside,.mc-right,.wgs{scrollbar-width:thin}
 #bot.sleep .bzz{animation:bzz 2.4s ease-in infinite}
 #bot.sleep .bzz:nth-of-type(2){animation-delay:.8s}#bot.sleep .bzz:nth-of-type(3){animation-delay:1.6s}
 @keyframes bzz{0%{opacity:0;transform:translate(0,10px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(18px,-40px) scale(1.2)}}
+#bot.b3:not(.big) #bstage{clip-path:inset(-40% -14% 0 -14%)}
 #bot.b3.big #bcan{top:0;bottom:auto;height:100%}#bot.big .btools{display:none}
 #bot.big #botsay{bottom:auto;top:3%;left:60%;transform:translate(0,6px) scale(.9);max-width:230px}#bot.big #botsay.on{transform:translate(0,0) scale(1)}#bot.big #botsay:after{display:none}
 body.botbig #botchat{width:330px;height:min(430px,calc(100vh - 28px))}
@@ -4933,7 +4934,7 @@ function fitBot(){
   const first=!botEl.dataset.shown,W=botW(),r=sb.getBoundingClientRect();
   botEl.style.display='block';botEl.style.height=H+'px';botEl.style.width=W+'px';
   botEl.style.left=(r.left+(r.width-W)/2)+'px';const ch=document.querySelector('#botchat');if(ch&&ch.classList.contains('on')){ch.style.left=Math.round(r.right+12)+'px';ch.style.bottom='14px'}
-  if(bot3ok){if(bot3w!==W||bot3h!==H){bot3w=W;bot3h=H;bot3.resize(W,Math.round(H*1.25))}bot3.paused=false}botEl.style.bottom=(window.innerHeight-fr.top+6)+'px';
+  if(bot3ok){if(bot3w!==W||bot3h!==H){bot3w=W;bot3h=H;bot3.resize(W,Math.round(H*1.25))}bot3.paused=false}botEl.style.bottom=Math.round(window.innerHeight-fr.top)+'px';
   if(first){botEl.dataset.shown='1';setTimeout(()=>{botPlay('wave');botSound('greet');botSay(botTip())},1200)}
 }
 window.addEventListener('resize',()=>{try{fitBot()}catch(e){}});
