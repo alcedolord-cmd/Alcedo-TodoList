@@ -439,7 +439,7 @@ html,.tside,.mc-right,.wgs{scrollbar-width:thin}
 .pcr{display:flex;align-items:center;gap:8px}.pcadd{width:28px;height:28px;margin:-4px -4px -4px 0;color:var(--accent)}.pcadd svg{width:18px;height:18px}
 #bot{position:fixed;z-index:30;display:none;cursor:pointer;user-select:none;-webkit-user-select:none}
 #bstage{position:absolute;inset:0;border-radius:16px;overflow:hidden;background:#0c0e13;box-shadow:0 6px 18px rgba(10,16,40,.28)}
-#bcan{display:none;position:absolute;inset:0;width:100%;height:100%;touch-action:none}#bot.b3 #bcan{display:block}#bot.b3 #bimg{display:none}
+#bcan{display:none;position:absolute;inset:0;width:100%;height:100%;touch-action:none}#bot.b3 #bcan{display:block;top:auto;bottom:0;height:125%}#bot.b3 #bstage{background:none;box-shadow:none;overflow:visible}#bot.b3 #bimg{display:none}
 #bstage{background:radial-gradient(circle at 50% 28%,#2b3140,#0c0e13)}
 #bimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;transform-origin:50% 100%;animation:bbreathe 4.4s ease-in-out infinite}
 @keyframes bbreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.008,1.012)}}
@@ -4281,7 +4281,7 @@ function NAO(canvas,b64,opt){
   me.resize=function(w,h){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();me.frame()};
   /* Ausschnitt: Oberkörper (ab Hüfte) – Kamera */
   me.frame=function(){var top=opt.top||2.05,bot=opt.bot!=null?opt.bot:0.70;var cy=(top+bot)/2,h=top-bot;
-    var d=(h/2)/Math.tan(cam.fov*D/2)*1.05;var wn=1.55;if(cam.aspect*h<wn)d*=wn/(cam.aspect*h);
+    var d=(h/2)/Math.tan(cam.fov*D/2)*1.05;var wn=opt.wn||1.55;if(cam.aspect*h<wn)d*=wn/(cam.aspect*h);
     cam.position.set(0,cy,d);cam.lookAt(0,cy,0)};
   var tmp=new THREE.Quaternion(),pw=new THREE.Quaternion(),rw=new THREE.Quaternion(),eu=new THREE.Euler();
   me.pose=function(P,al){
@@ -4725,7 +4725,7 @@ function botMount(){
   botEl=document.createElement('div');botEl.id='bot';
   botEl.innerHTML='<div id="botsay" role="status"></div><div id="bstage"><canvas id="bcan"></canvas><img id="bimg" alt="" draggable="false"><span class="bzz">z</span><span class="bzz">Z</span><span class="bzz">z</span></div>';
   document.body.appendChild(botEl);botImg=botEl.querySelector('#bimg');botShow('wave',0);
-  try{if(window.NAO3D&&window.NAOB64){bot3=new NAO3D(botEl.querySelector('#bcan'),window.NAOB64,{fps:30,onready:m=>{bot3ok=true;botEl.classList.add('b3');bot3w=0;try{fitBot()}catch(e){}botIdle()}})}}catch(e){bot3=null;bot3ok=false}
+  try{if(window.NAO3D&&window.NAOB64){bot3=new NAO3D(botEl.querySelector('#bcan'),window.NAOB64,{fps:30,top:2.17,bot:.72,wn:1.25,onready:m=>{bot3ok=true;botEl.classList.add('b3');bot3w=0;try{fitBot()}catch(e){}botIdle()}})}}catch(e){bot3=null;bot3ok=false}
   botEl.addEventListener('click',()=>{botAct();const r=[['wave',botTip()],['explain',botTip()],['idea','Hmm, lass mich überlegen … Ich hab’s!'],['done','Alles klar!']][Math.floor(Math.random()*4)];botPlay(r[0]);botSay(r[1])});
   ['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>botAct(),{passive:true}));
   setInterval(()=>{
@@ -4755,7 +4755,7 @@ function botTip(){
 function botW(){const w=($('#sb')&&$('#sb').clientWidth)||292;return Math.min(300,w-28)}
 function botH(){
   if(!botOn()||window.innerHeight<640||document.body.classList.contains('sbc'))return 0;
-  return Math.round(botW()/BOTAR);
+  return Math.round(botW()/(bot3ok?1.12:BOTAR));
 }
 function fitBot(){
   if(!botOn()){if(botEl){botEl.style.display='none';if(bot3)bot3.paused=true}return}
@@ -4767,7 +4767,7 @@ function fitBot(){
   const sp=document.querySelector('.botsp');if(sp&&Math.abs(sp.offsetHeight-(H+10))>1)sp.style.height=(H+10)+'px';
   const first=!botEl.dataset.shown,W=botW(),r=sb.getBoundingClientRect();
   botEl.style.display='block';botEl.style.height=H+'px';botEl.style.width=W+'px';
-  botEl.style.left=(r.left+(r.width-W)/2)+'px';if(bot3ok){if(bot3w!==W||bot3h!==H){bot3w=W;bot3h=H;bot3.resize(W,H)}bot3.paused=false}botEl.style.bottom=(window.innerHeight-fr.top+6)+'px';
+  botEl.style.left=(r.left+(r.width-W)/2)+'px';if(bot3ok){if(bot3w!==W||bot3h!==H){bot3w=W;bot3h=H;bot3.resize(W,Math.round(H*1.25))}bot3.paused=false}botEl.style.bottom=(window.innerHeight-fr.top+6)+'px';
   if(first){botEl.dataset.shown='1';setTimeout(()=>{botPlay('wave');botSay(botTip())},1200)}
 }
 window.addEventListener('resize',()=>{try{fitBot()}catch(e){}});
