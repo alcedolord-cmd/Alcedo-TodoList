@@ -211,6 +211,8 @@ h1{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.02em;text-wrap:balan
 .wgb{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tl .mv{z-index:10;box-shadow:var(--shadow);opacity:.92}
 .wgb.mv{z-index:10;box-shadow:var(--shadow);opacity:.92;cursor:grabbing}
+.wgchip{user-select:none;-webkit-user-select:none;cursor:grab}.wgchip.mv{box-shadow:var(--shadow);opacity:.92;cursor:grabbing;position:relative;z-index:30}
+.wga.drop,.wgc.drop{background:color-mix(in srgb,var(--accent,#2f6bf0) 16%,var(--bg))}
 .wgb.done{opacity:.5;text-decoration:line-through}
 .rsz{position:absolute;left:0;right:0;bottom:0;height:min(12px,45%);touch-action:none;cursor:ns-resize}
 .rsz::after{content:"";position:absolute;left:50%;bottom:2px;width:18px;height:3px;border-radius:2px;background:currentColor;opacity:.4;transform:translateX(-50%)}
@@ -357,6 +359,7 @@ body.projw .btnlink{margin-top:20px}
 .wgb .wgt2,.wgb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .wgb{white-space:nowrap}
 .wgb[data-tier="0"]>*:not(.rsz){display:none}
+.wgb.tm[data-kids]::after{content:attr(data-kids);position:absolute;right:3px;top:2px;min-width:12px;height:12px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:var(--pc2,#555);color:#fff;font-size:9px;font-weight:700;line-height:12px;text-align:center;box-shadow:0 0 0 1.5px var(--card,#fff);pointer-events:none;z-index:2}
 .wgb[data-tier="1"],.wgb[data-tier="2"]{padding-top:1px;padding-bottom:1px}
 .wgb[data-tier="1"] .trow,.wgb[data-tier="1"] small,.wgb[data-tier="1"] .wgk,.wgb[data-tier="2"] .trow,.wgb[data-tier="2"] .wgk{display:none}
 .wgb[data-tier="1"] .wgt2,.wgb[data-tier="2"] .wgt2{line-height:1.15}
@@ -454,7 +457,6 @@ html,.tside,.mc-right,.wgs{scrollbar-width:thin}
 #bot.b3.big #bcan{top:0;bottom:auto;height:100%}#bot.big .btools{display:flex}
 #botchat .bcm.typ{display:flex;gap:4px;padding:10px 14px}#botchat .bcm.typ i{width:7px;height:7px;border-radius:50%;background:var(--muted,#888);animation:bty 1s ease-in-out infinite}#botchat .bcm.typ i:nth-child(2){animation-delay:.15s}#botchat .bcm.typ i:nth-child(3){animation-delay:.3s}@keyframes bty{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 #botchat .bcm ol{margin:4px 0 0;padding-left:20px}
-#botchat .bch .bai{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:3px 8px;margin-right:6px;color:var(--muted,#888);background:none;cursor:pointer}#botchat .bcb{margin-top:4px;padding:6px 10px;border-radius:8px;border:0;background:var(--accent,#2f6bf0);color:#fff;font:inherit;font-size:13px;cursor:pointer}
 body.botbig #botchat{width:330px;height:min(430px,calc(100vh - 28px))}
 #bot .btools{position:absolute;right:4px;bottom:4px;display:flex;gap:6px;z-index:4}
 #bot .bt{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(10,16,40,.22);padding:0}
@@ -4914,7 +4916,7 @@ const KB=[
  [/\b(smart ziele|smart methode|ziele setzen)\b/,'SMART heißt: Spezifisch, Messbar, Attraktiv, Realistisch, Terminiert. Ein Ziel wie „Bis Freitag Kapitel 3 zusammenfassen“ ist SMART, „Mehr lernen“ nicht.'],
  [/\b(prokrastination|aufschieben|aufgeschoben|ich schiebe)\b/,'Gegen Aufschieben hilft: Aufgabe in einen 5-Minuten-Start verkleinern, Handy weglegen und einen Timer stellen. Sag „Timer 5 Minuten“, ich fange mit dir an.'],
  [/\b(konzentrier\w* (mich|dich)|nicht konzentrieren|ablenk\w*)\b/,'Hilft meistens: Handy außer Sichtweite, ein Fenster, ein Ziel, 25-Minuten-Timer. Sag „Fokus“ und ich starte ihn.'],
- [/\b(lerntipp\w*|besser lernen|wie lerne ich|lernmethode|prüfung|prüfungsvorbereitung|lernen für)\b/,'Lerntipps: 1. Kurze Lerneinheiten mit Pausen. 2. Aktiv abfragen statt nur lesen. 3. Zusammenfassungen selbst schreiben. 4. Stoff über Tage verteilen. 5. Genug schlafen. Soll ich dir Lernblöcke einplanen? Sag „Neue Aufgabe: Lernen morgen 18:00“.'],
+ [/\b(lerntipp\w*|besser lernen|wie lerne ich|lernmethode|prüfungsvorbereitung|lernen für)\b/,'Lerntipps: 1. Kurze Lerneinheiten mit Pausen. 2. Aktiv abfragen statt nur lesen. 3. Zusammenfassungen selbst schreiben. 4. Stoff über Tage verteilen. 5. Genug schlafen. Soll ich dir Lernblöcke einplanen? Sag „Neue Aufgabe: Lernen morgen 18:00“.'],
  [/\b(schlaf|schlafen|wie viel schlaf)\b.*\b(tipp|wie viel|gesund|brauche)\b|\bwie viel schlaf\b/,'Erwachsene brauchen meist 7 bis 9 Stunden Schlaf, Jugendliche eher 8 bis 10. Feste Zeiten und kein Bildschirm vor dem Schlafen helfen.'],
  [/\b(wasser trinken|wie viel (soll|muss) ich trinken|trinken tipp)\b/,'Etwa 1,5 bis 2 Liter am Tag sind für die meisten Erwachsenen gut. Ein Glas Wasser neben dem Schreibtisch hilft.'],
  [/\b(gewohnheit|gewohnheiten|habit|routine aufbauen)\b/,'Gewohnheiten klappen am besten klein, am gleichen Ort und zur gleichen Zeit. Lege eine wiederkehrende Aufgabe an, zum Beispiel „Lesen jeden Tag 21:00“.'],
@@ -5082,9 +5084,7 @@ function wikiReply(term){
 function chatHandle(raw){
   const q=cnorm(raw);if(!q)return;
   chatAdd('me',esc(raw));botPlay('think');BCH.typing=true;chatRender();
-  const rules=()=>setTimeout(()=>{BCH.typing=false;try{chatRespond(raw)}catch(e){console.error(e);botReply('Hoppla, da ist bei mir etwas schiefgelaufen. Versuch es bitte nochmal anders.','','sorry')}},450+Math.random()*450);
-  if(aiOn()&&!BCH.dlg&&!BCH.learn){aiAsk(raw).then(ok=>{if(!ok){BCH.typing=true;chatRender();rules()}});return}
-  rules();
+  setTimeout(()=>{BCH.typing=false;try{chatRespond(raw)}catch(e){console.error(e);botReply('Hoppla, da ist bei mir etwas schiefgelaufen. Versuch es bitte nochmal anders.','','sorry')}},450+Math.random()*450);
 }
 function setTimerChat(min,label){
   clearTimeout(CTX.timer);const end=Date.now()+min*60000;CTX.timerEnd=end;
@@ -5136,87 +5136,36 @@ function dlgStep(raw,q){
     if(!/^(normal|standard|egal|weiß nicht|ohne|keine?|passt|ok|okay)/.test(q)){const dm=q.replace(',','.').match(/(\d+(?:\.\d+)?)\s*(min|minuten|m|std|stunde|stunden|h)?/);if(!dm)return botReply('Die Dauer habe ich nicht verstanden. Schreib zum Beispiel <i>45 Min</i> oder <i>1,5 Std</i>.','','confused');const n=parseFloat(dm[1]),u=dm[2]||'';dur=Math.round(/^(std|stunde|stunden|h)/.test(u)||(!u&&n<=8)?n*60:n)}
     CTX.pendDur=Math.max(5,Math.min(dur,1440));return dlgFin(D)}
 }
-/* ---------- KI-Modus (optional): Claude per Schlüssel, nur auf diesem Gerät gespeichert ---------- */
-const AIK={get key(){try{return localStorage.getItem('naoAiKey')||''}catch(e){return ''}},set key(v){try{v?localStorage.setItem('naoAiKey',v):localStorage.removeItem('naoAiKey')}catch(e){}},
- get model(){try{return localStorage.getItem('naoAiModel')||'claude-haiku-5-5'}catch(e){return 'claude-haiku-5-5'}}};
-const aiOn=()=>!!AIK.key&&BCH.aiOff!==true;
-BCH.aiHist=[];
-const AI_TOOLS=[
- {name:'create_task',description:'Legt eine Aufgabe (type todo) oder einen Termin (type termin, hat Uhrzeit und Dauer) an. Termine brauchen ein Datum und eine Uhrzeit. Unteraufgaben gleich mitgeben.',input_schema:{type:'object',properties:{type:{type:'string',enum:['todo','termin']},title:{type:'string'},date:{type:'string',description:'YYYY-MM-DD'},time:{type:'string',description:'HH:MM'},duration_min:{type:'integer'},priority:{type:'integer',description:'1 (höchste) bis 4 (niedrigste, Standard)'},project:{type:'string',description:'Name eines vorhandenen Projekts'},repeat:{type:'string',description:'Wiederholung als deutscher Text, z. B. "jeden Mittwoch"'},notes:{type:'string'},subtasks:{type:'array',items:{type:'string'}}},required:['type','title']}},
- {name:'update_task',description:'Ändert eine vorhandene Aufgabe oder einen Termin (Felder, die fehlen, bleiben). Leerer String bei date/time löscht den Wert.',input_schema:{type:'object',properties:{id:{type:'string'},title:{type:'string'},type:{type:'string',enum:['todo','termin']},date:{type:'string'},time:{type:'string'},duration_min:{type:'integer'},priority:{type:'integer'},project:{type:'string'},repeat:{type:'string'},notes:{type:'string'}},required:['id']}},
- {name:'add_subtasks',description:'Fügt Unteraufgaben zu einer vorhandenen Aufgabe oder einem Termin hinzu.',input_schema:{type:'object',properties:{id:{type:'string'},subtasks:{type:'array',items:{type:'string'}}},required:['id','subtasks']}},
- {name:'complete_task',description:'Hakt eine Aufgabe ab (wiederkehrende springen zum nächsten Termin, andere werden gelöscht).',input_schema:{type:'object',properties:{id:{type:'string'}},required:['id']}},
- {name:'delete_task',description:'Löscht eine Aufgabe oder einen Termin. Nur aufrufen, nachdem der Nutzer das ausdrücklich bestätigt hat, sonst zuerst nachfragen.',input_schema:{type:'object',properties:{id:{type:'string'}},required:['id']}},
- {name:'set_timer',description:'Startet einen Timer im Chat.',input_schema:{type:'object',properties:{minutes:{type:'number'},label:{type:'string'}},required:['minutes']}}
-];
-function aiSystem(){
-  const t=new Date(),d=today(),nm=CTX.name||(data.settings.name||'').split(' ')[0];
-  const tasks=data.tasks.filter(x=>!x.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).slice(0,90).map(x=>{const p=data.projects.find(z=>z.id===x.project);return `${x.id}|${x.type==='termin'?'Termin':'Aufgabe'}|${x.title}|${x.due||'-'}|${x.time||'-'}|${x.dur||''}min|P${x.prio||4}|${p?p.name:'Eingang'}${x.repeat?'|wiederholt':''}${(x.sub&&x.sub.length)?'|Unter: '+x.sub.map(s=>s.t).join('; '):''}`}).join('\n');
-  return `Du bist der Assistent der To-do- und Kalender-App des Nutzers${nm?' ('+nm+')':''}, ein kleiner NAO-Roboter unten links. Du sprichst Deutsch (Schweizer Rechtschreibung ohne ß ist okay, aber normales Hochdeutsch bevorzugt), freundlich, locker und kurz, wie ein hilfreicher Mensch im Chat. Verstehe Tippfehler und Umgangssprache sicher. Du kannst auch allgemeine Fragen beantworten, Rat geben und frei plaudern, nicht nur die App bedienen.
-Heute ist ${WD[t.getDay()]}, ${d}, es ist ${pad2(t.getHours())}:${pad2(t.getMinutes())} Uhr.
-Begriffe: Eine AUFGABE (todo) wird erledigt und abgehakt, hat optional Datum und Priorität. Ein TERMIN hat festes Datum, Uhrzeit und Dauer (Standard 60 Min), wird nicht abgehakt und kann sich wiederholen. Beide können Unteraufgaben haben.
-Regeln: 1. Änderungen machst du ausschliesslich mit den Werkzeugen, erfinde nichts. 2. Wenn etwas unklar ist (Datum, Uhrzeit, welcher Eintrag gemeint ist, Aufgabe oder Termin), frag kurz nach, bevor du handelst. Bei Terminen fehlende Uhrzeit nachfragen. 3. Mehrere Dinge in einer Nachricht erledigst du in einem Zug, auch mehrere Aufgaben oder Termine. 4. Lösche nur nach ausdrücklicher Bestätigung, frag vorher einmal nach. 5. Nach einer Änderung bestätige in einem Satz, was genau eingetragen wurde (Titel, Tag, Uhrzeit). 6. Relative Angaben (morgen, Freitag, nächste Woche) rechnest du anhand des heutigen Datums in YYYY-MM-DD um. 7. Antworte ohne Markdown-Überschriften, kurze Listen mit Bindestrich sind okay.
-Vorhandene Projekte: ${data.projects.map(p=>p.name).join(', ')||'keine'}.
-Offene Einträge (id|Art|Titel|Datum|Zeit|Dauer|Prio|Projekt):
-${tasks||'(keine)'}`;
+function nestIntent(raw){
+  const rf=fzRaw(raw);
+  if(!/\b(trag\w*|schreib\w*|füg\w*|leg\w*|ergänz\w*|erstell\w*|neue\w*|mach\w*)\b/i.test(rf))return null;
+  const words=rf.replace(/[,;:!?]/g,' ').split(/\s+/).filter(Boolean),L=w=>cnorm(w);
+  const PRE=new Set(['im','in','bei','beim','zum','zu','dem','termin','der','den']);
+  const NOT=/^(termin|aufgabe|mittwoch|montag|dienstag|donnerstag|freitag|samstag|sonntag|morgen|heute|woche|kommenden|nächsten|eine|einen|mir|ein)$/i;
+  const match=ph=>{const zs=L(ph).split(' ').filter(Boolean);return open().filter(t=>{const tw=cnorm(t.title).split(' ');return zs.every(z=>tw.some(x=>x===z||(z.length>=4&&dl(x,z)<=(z.length<7?1:2))))})};
+  let best=null;
+  for(let len=4;len>=1&&!best;len--)for(let i=1;i+len<=words.length&&!best;i++){
+    if(!PRE.has(L(words[i-1])))continue;
+    const ph=words.slice(i,i+len).join(' ');if(len===1&&(ph.length<6||NOT.test(ph)))continue;if(NOT.test(words[i]))continue;
+    const c=match(ph);if(c.length===1)best={i,len,t:c[0]}}
+  if(!best)return null;
+  const FILL=/^(mm?ir|mich|trage|trag|tragen|schreib\w*|füg\w*|leg\w*|ergänz\w*|erstell\w*|mir|mal|bitte|ein|ien|eine|einen|einer|neue|neuen|neuer|aufgabe|uafgabe|unteraufgabe|also|im|in|bei|beim|zum|zu|dem|der|den|das|termin|hinzu|dazu|mach\w*)$/i;
+  const before=words.slice(0,best.i),after=words.slice(best.i+best.len).filter(w=>!/^(ein|ien|hinzu|dazu|bitte)$/i.test(w));
+  const meta=/^(mit|am|um|kommenden|kommender|nächsten|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|morgen|übermorgen|heute|uhr|ist|p[1-4]|\d{1,2}[:.]?\d{0,2})$/i;
+  const full=before.join(' ').replace(/\b(kommenden|kommender|nächsten)\s+/gi,'');
+  const pr=parse('x '+U0(full)),aw=after.filter(w=>!FILL.test(w));
+  let title=aw.length?after.filter(w=>!/^(der|die|das)$/i.test(w)||aw.length>3).join(' '):before.filter(w=>!FILL.test(w)&&!meta.test(w)).join(' ');
+  title=title.trim().replace(/^./,c=>c.toUpperCase());
+  if(!title)return null;
+  return {t:best.t,title,due:pr.due||null,prio:pr.prio||null,time:pr.time||''};
 }
-function aiTask(o,src){
-  const isT=o.type==='termin',pr=data.projects.find(p=>cnorm(p.name)===cnorm(o.project||''));
-  const rp=o.repeat?(parse('x '+o.repeat).repeat||''):'';
-  const t={id:uid(),title:String(o.title||'').trim()||'Ohne Titel',type:isT?'termin':'todo',note:o.notes||'',done:false,due:o.date||(isT?today():null),time:o.time||'',dur:o.duration_min||(isT?60:30),prio:Math.min(4,Math.max(1,o.priority||4)),project:pr?pr.id:'inbox',repeat:rp,sub:(o.subtasks||[]).filter(Boolean).map(x=>({t:String(x),done:false})),rems:[],fired:[],created:today(),by:SESS&&SESS.uid||null,byn:SESS&&SESS.name||null};
-  data.tasks.push(t);return t;
+function nestRun(n){
+  const T=data.tasks.find(z=>z.id===n.t.id);if(!T)return botReply('Den Termin finde ich nicht mehr.','','sorry');
+  T.sub=T.sub||[];T.sub.push({t:n.title,done:false});let extra='';
+  if(n.due||n.prio){const t={id:uid(),title:n.title,type:'todo',note:'Gehört zu: '+T.title,done:false,due:n.due||T.due||null,time:n.time||'',dur:30,prio:n.prio||4,project:T.project,repeat:'',sub:[],rems:[],fired:[],created:today(),by:SESS&&SESS.uid||null,byn:SESS&&SESS.name||null};data.tasks.push(t);CTX.created=t;extra=` Als eigene Aufgabe steht sie ${n.due?'am '+esc(dayName(n.due)):'ohne Datum'}${n.prio?' mit P'+n.prio:''} in deiner Liste.`}
+  commit();CTX.list=[T];
+  return botReply(`Eingetragen: <b>${esc(n.title)}</b> ist jetzt als Unteraufgabe im Termin <b>${esc(T.title)}</b>.${extra}`,'','done');
 }
-function aiRun(name,a){
-  try{
-    if(name==='create_task'){if(!a.title)return {error:'title fehlt'};if(a.date&&!/^\d{4}-\d{2}-\d{2}$/.test(a.date))return {error:'date muss YYYY-MM-DD sein'};if(a.time&&!/^\d{1,2}:\d{2}$/.test(a.time))return {error:'time muss HH:MM sein'};const t=aiTask(a);commit();CTX.created=t;return {ok:true,id:t.id,eingetragen:`${t.type==='termin'?'Termin':'Aufgabe'} "${t.title}"${t.due?' am '+t.due:''}${t.time?' um '+t.time:''}${(t.sub&&t.sub.length)?' mit '+t.sub.length+' Unteraufgaben':''}`}}
-    const t=a.id&&data.tasks.find(x=>x.id===a.id);
-    if(name!=='set_timer'&&!t)return {error:'Eintrag mit dieser id nicht gefunden'};
-    if(name==='update_task'){if(a.title!=null)t.title=a.title;if(a.type)t.type=a.type;if(a.date!=null)t.due=a.date||null;if(a.time!=null)t.time=a.time;if(a.duration_min)t.dur=a.duration_min;if(a.priority)t.prio=Math.min(4,Math.max(1,a.priority));if(a.notes!=null)t.note=a.notes;if(a.repeat!=null)t.repeat=a.repeat?(parse('x '+a.repeat).repeat||''):'';if(a.project!=null){const p=data.projects.find(z=>cnorm(z.name)===cnorm(a.project));t.project=p?p.id:'inbox'}commit();return {ok:true}}
-    if(name==='add_subtasks'){t.sub=t.sub||[];(a.subtasks||[]).filter(Boolean).forEach(x=>t.sub.push({t:String(x),done:false}));commit();return {ok:true,anzahl:t.sub.length}}
-    if(name==='complete_task'){toggle(t.id);return {ok:true}}
-    if(name==='delete_task'){if(!/^(ja|jap|jo|klar|ok|okay|mach|bitte|lösch|lösche|genau|sicher|gerne|ja bitte|ja klar)\b/.test(BCH.aiLast||''))return {error:'Der Nutzer hat noch nicht ausdrücklich bestätigt. Frag nach und lösche erst nach seinem Ja.'};const i=data.tasks.indexOf(t);data.tasks.splice(i,1);commit();return {ok:true}}
-    if(name==='set_timer'){setTimerChat(Math.max(1/60,Number(a.minutes)||25),a.label);return {ok:true}}
-    return {error:'unbekanntes Werkzeug'};
-  }catch(e){return {error:String(e.message||e)}}
-}
-const aiFmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n- /g,'\n• ').replace(/\n/g,'<br>');
-async function aiAsk(raw){
-  BCH.aiLast=cnorm(raw);
-  const msgs=BCH.aiHist.slice(-14).concat([{role:'user',content:raw}]),ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),45000);let did=false;
-  try{
-    for(let it=0;it<6;it++){
-      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':AIK.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AIK.model,max_tokens:1200,system:aiSystem(),tools:AI_TOOLS,messages:msgs})});
-      if(!r.ok){let m='';try{m=(await r.json()).error.message||''}catch(e){}const err=new Error(r.status+' '+m);err.status=r.status;throw err}
-      const j=await r.json(),tu=(j.content||[]).filter(b=>b.type==='tool_use');
-      if(j.stop_reason==='tool_use'&&tu.length){
-        msgs.push({role:'assistant',content:j.content});
-        msgs.push({role:'user',content:tu.map(b=>{did=true;return {type:'tool_result',tool_use_id:b.id,content:JSON.stringify(aiRun(b.name,b.input||{}))}})});
-        continue}
-      const txt=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim()||'Okay.';
-      BCH.aiHist.push({role:'user',content:raw},{role:'assistant',content:txt});if(BCH.aiHist.length>24)BCH.aiHist.splice(0,2);
-      BCH.typing=false;botReply(aiFmt(txt),'',did?'done':(/\?\s*$/.test(txt)?'curious':'talk'));return true}
-    BCH.typing=false;botReply('Ich habe mich verheddert. Sag es bitte nochmal kürzer.','','sorry');return true;
-  }catch(e){
-    BCH.typing=false;chatRender();
-    const st=e&&e.status;
-    if(st===401||st===403){chatAdd('bot','<div class="bcs">Der KI-Schlüssel wurde abgelehnt. Tippe oben auf <b>KI</b> und gib ihn neu ein. Bis dahin nutze ich meinen Offline-Modus.</div>')}
-    else if(st===429||st===529){chatAdd('bot','<div class="bcs">Die KI ist gerade überlastet oder das Limit ist erreicht. Ich nutze kurz meinen Offline-Modus.</div>')}
-    else if(!BCH.aiNote||Date.now()-BCH.aiNote>600000){BCH.aiNote=Date.now();chatAdd('bot','<div class="bcs">Die KI ist nicht erreichbar (Internet oder Sperre). Ich nutze meinen Offline-Modus.</div>')}
-    return false}
-  finally{clearTimeout(to)}
-}
-function aiSetup(){
-  const on=!!AIK.key;
-  chatAdd('bot',on?`<b>KI ist an.</b> Dein Schlüssel liegt nur auf diesem Gerät. Modell: ${esc(AIK.model)}.<br><button type="button" class="bcb" data-ai="off">KI ausschalten und Schlüssel löschen</button> <button type="button" class="bcb" data-ai="new">Schlüssel ändern</button>`
-   :`<b>KI einschalten</b><br>Dann antworte ich wie eine KI: freie Gespräche, mehrere Aufgaben und Termine auf einmal, Rückfragen. Du brauchst dafür einen API-Schlüssel von Anthropic (console.anthropic.com). Er wird nur auf diesem Gerät gespeichert. Deine Nachrichten und offenen Aufgaben gehen dann an Anthropic, die Nutzung kostet wenige Rappen pro Tag.<br><input type="password" id="bckey" placeholder="sk-ant-…" autocomplete="off" style="width:100%;margin:8px 0;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)"><button type="button" class="bcb" data-ai="save">Speichern</button>`);
-}
-function aiClick(e){
-  const b=e.target.closest&&e.target.closest('[data-ai]');if(!b)return;const a=b.dataset.ai;
-  if(a==='save'){const i=document.querySelector('#bckey'),v=(i&&i.value||'').trim();if(!/^sk-/.test(v)){chatAdd('bot','Das sieht nicht wie ein Schlüssel aus. Er beginnt mit <b>sk-</b>.');return}AIK.key=v;BCH.aiOff=false;i.value='';i.type='text';i.value='gespeichert';i.disabled=true;chatAdd('bot','Gespeichert. Ab jetzt antworte ich als KI. Sag zum Beispiel: <b>„Schreib mir morgen um 9 Zahnarzt als Termin ein und dazu Versicherungskarte und Röntgenbilder“</b>.');botPlay('done')}
-  if(a==='off'){AIK.key='';chatAdd('bot','KI aus, Schlüssel gelöscht. Ich nutze wieder meinen Offline-Modus.')}
-  if(a==='new'){AIK.key='';aiSetup()}
-}
-
 function chatRespond(raw,inner){
   let q=cnorm(raw);const L=CTX.last;CTX.last=null;CTX.fell=false;
   if(!inner&&BCH.dlg){if(BCH.dlg.type==='sub'&&lookCmd(q))BCH.dlg=null;else return dlgStep(raw,q)}
@@ -5234,6 +5183,7 @@ function chatRespond(raw,inner){
   const P=BCH.pending;
   if(P&&yes){BCH.pending=null;return P.run()}
   if(P&&no){BCH.pending=null;return botReply(rpick(['Okay, ich lasse alles wie es ist.','Alles klar, nichts geändert.','Kein Problem, dann lassen wir es.']),'','ok')}
+  if(P&&P.edit&&!yes&&!no&&!lookCmd(q))return P.edit(raw);
   BCH.pending=null;
   if((yes||no)&&q.split(' ').length<=3)return botReply(yes?rpick(['Gerne! Sag mir, was ich tun soll, zum Beispiel „Plane meinen Tag“.','Alles klar. Was soll ich für dich tun?']):rpick(['Okay, kein Problem.','Alles klar.']),'',yes?'ok':'talk');
   const nm=CTX.name||(data.settings.name||'').split(' ')[0];
@@ -5267,6 +5217,11 @@ function chatRespond(raw,inner){
   if(/münze|kopf oder zahl/.test(q))return say(`Die Münze zeigt: <b>${Math.random()<.5?'Kopf':'Zahl'}</b>.`,'talk');
   if(m=q.match(/zufallszahl.*?(\d+)\D+(\d+)/)){const a=+m[1],b=+m[2],lo=Math.min(a,b),hi=Math.max(a,b);return say(`Meine Zahl: <b>${lo+Math.floor(Math.random()*(hi-lo+1))}</b>.`,'talk')}
   if(m=q.match(/(?:entscheide|wähle|such aus|was (?:soll|sollte) ich (?:nehmen|wählen)|oder)[: ]+(.+?)\s+oder\s+(.+)$/)||q.match(/^(.+?)\s+oder\s+(.+?)\??$/)){if(m[1].split(' ').length<6&&m[2].split(' ').length<6&&!/aufgabe|termin/.test(q)){return say(`Ich nehme: <b>${esc(rpick([m[1],m[2]]).replace(/^(entscheide|wähle)\s*/,''))}</b>.`,'idea')}}
+  /* Verschachtelte Sätze: Aufgabe in einem vorhandenen Termin/Eintrag */
+  if(!inner){const nn=nestIntent(raw);if(nn){const mk=n=>{BCH.pending={run:()=>nestRun(n),edit:t2=>{BCH.pending=null;const n2=Object.assign({},n,{title:t2.trim().replace(/^./,c=>c.toUpperCase())});return say(nestAsk(n2),'curious')||0}};return nestAsk(n)};
+      const nestAsk=n=>{BCH.pending={run:()=>nestRun(n),edit:t2=>{const n2=Object.assign({},n,{title:t2.trim().replace(/^./,c=>c.toUpperCase())});return say(nestAsk(n2),'curious')}};
+        return `Ich würde das so eintragen:<ul><li>Aufgabe: <b>${esc(n.title)}</b></li>${n.due?`<li>Tag: ${esc(dayName(n.due))}</li>`:''}${n.prio?`<li>Priorität: P${n.prio}</li>`:''}<li>Im Termin: <b>${esc(n.t.title)}</b> (als Unteraufgabe)</li></ul><b>Passt das?</b> Sag <i>ja</i> oder schreib mir den richtigen Titel.`};
+      return say(nestAsk(nn),'curious')}}
   /* Wissensdatenbank */
   {const kb=kbAnswer(q,raw);if(kb)return say(kb.h,kb.a)}
   /* Timer, Fokus */
@@ -5464,10 +5419,9 @@ function chatMic(){
 function chatBuild(){
   if(document.querySelector('#botchat'))return;
   const d=document.createElement('div');d.id='botchat';
-  d.innerHTML=`<div class="bch"><b>Assistent</b><span style="flex:1"></span><button type="button" id="bcai" class="bai" title="KI einschalten">KI</button><button type="button" id="bcx" aria-label="Chat schließen">×</button></div><div id="bcmsgs" role="log" aria-live="polite"></div><div class="bcq"><button type="button" data-q="Plane meinen Tag">Tag planen</button><button type="button" data-q="Was steht heute an?">Heute</button><button type="button" data-q="Was ist überfällig?">Rückstand</button><button type="button" data-q="Was soll ich zuerst machen?">Vorschlag</button><button type="button" data-q="Diese Woche">Woche</button><button type="button" data-q="Hilfe">Hilfe</button></div><form id="bcf" autocomplete="off"><button type="button" id="bcmic" aria-label="Sprechen">🎤</button><input id="bcin" placeholder="Schreib dem Assistenten …" aria-label="Nachricht"><button type="submit" id="bcsend" aria-label="Senden">➤</button></form>`;
+  d.innerHTML=`<div class="bch"><b>Assistent</b><button type="button" id="bcx" aria-label="Chat schließen">×</button></div><div id="bcmsgs" role="log" aria-live="polite"></div><div class="bcq"><button type="button" data-q="Plane meinen Tag">Tag planen</button><button type="button" data-q="Was steht heute an?">Heute</button><button type="button" data-q="Was ist überfällig?">Rückstand</button><button type="button" data-q="Was soll ich zuerst machen?">Vorschlag</button><button type="button" data-q="Diese Woche">Woche</button><button type="button" data-q="Hilfe">Hilfe</button></div><form id="bcf" autocomplete="off"><button type="button" id="bcmic" aria-label="Sprechen">🎤</button><input id="bcin" placeholder="Schreib dem Assistenten …" aria-label="Nachricht"><button type="submit" id="bcsend" aria-label="Senden">➤</button></form>`;
   document.body.appendChild(d);
   d.querySelector('#bcx').onclick=()=>chatToggle(false);
-  d.querySelector('#bcai').onclick=()=>{aiSetup()};d.querySelector('#bcmsgs').addEventListener('click',aiClick);
   d.querySelector('#bcmic').onclick=chatMic;
   d.querySelector('#bcin').addEventListener('input',()=>{if(Date.now()-(BCH.lt||0)>5000){BCH.lt=Date.now();botPlay('listen')}});
   d.querySelector('#bcf').onsubmit=e=>{e.preventDefault();const i=d.querySelector('#bcin'),v=i.value.trim();if(!v)return;i.value='';botAct();chatHandle(v)};
@@ -5957,7 +5911,7 @@ function colHtml(d,lo,hi,n,nowM){
     free.forEach(g=>{if(g.s>=ge&&grp.length)fl();let c=cs.findIndex(e=>e<=g.s);if(c<0){c=cs.length;cs.push(0)}cs[c]=g.e;g.c=c;grp.push(g);ge=Math.max(ge,g.e)});fl();
     const pos=g=>`top:${hp(g.s/60-lo)};height:max(8px,calc(var(--hpx)*${(g.e-g.s)/60} - 1px))`;
     const inner=g=>`${isWeek(g.t)&&(ICON[proj(g.t.project).icon]||(g.kids||[]).length)?`<span class="trow"><span>${ICON[proj(g.t.project).icon]?ico(proj(g.t.project).icon,10):''}</span>${(g.kids||[]).length?`<span>${g.kids.length}</span>`:''}</span>`:''}<span class="wgt2">${esc(g.t.title)}</span><small>${g.t.time}–${fromMin(g.e)}</small>${(g.kids||[]).map(k=>`<span class="wgk ${k.t.done?'done':''}" style="--pc:var(--p${k.t.prio})"><button type="button" class="wgkc" data-act="toggle" data-id="${k.t.id}" aria-label="Erledigen"></button><button type="button" class="wgkt" data-act="edit" data-id="${k.t.id}">${esc(k.t.title)}</button></span>`).join('')}<span class="rsz" aria-hidden="true"></span>`;
-    return `<div class="wgc ${d===today()?'today':''}" data-act="wgcell" data-d="${d}" data-lo="${lo}" data-n="${n}" style="height:${hp(n)}">${nowM>=lo*60&&nowM<=hi*60?`<i class="wgnl ${d===today()?'t':''}" style="top:${hp(nowM/60-lo)}"></i>`:''}${tm.map(g=>{const k=g.t.id+'@'+d,op=!!S.tOpen[k];return `<div class="wgb tm ${op?'open':''}" role="button" tabindex="0" data-act="texp" data-id="${g.t.id}" data-key="${k}" style="--pc2:${proj(g.t.project).color};top:${hp(g.s/60-lo)};${op?'min-height':'height'}:max(10px,calc(var(--hpx)*${(g.e-g.s)/60} - 1px));left:calc(${g.c*100/g.n}% + 1px);width:calc(${100/g.n}% - 2px)">${inner(g)}${op?`<button type="button" class="wgear" data-act="edit" data-id="${g.t.id}" aria-label="Termin einstellen">${I.gear.replace('width="18" height="18"','width="14" height="14"')}</button><button type="button" class="wgadd" data-act="new" data-due="${d}" data-time="${g.t.time}">+ Aufgabe hinzufügen</button>`:''}</div>`}).join('')}${free.map(g=>`<div role="button" tabindex="0" class="wgb fr ${g.t.done?'done':''}" data-act="edit" data-id="${g.t.id}" style="--pcol:${proj(g.t.project).color};--pc:var(--p${g.t.prio});${pos(g)};left:calc(${g.c*100/g.n}% + 1px);width:calc(${100/g.n}% - 2px)"><button type="button" class="wgfc" data-act="toggle" data-id="${g.t.id}" aria-label="Erledigen"></button>${inner(g)}</div>`).join('')}</div>`;
+    return `<div class="wgc ${d===today()?'today':''}" data-act="wgcell" data-d="${d}" data-lo="${lo}" data-n="${n}" style="height:${hp(n)}">${nowM>=lo*60&&nowM<=hi*60?`<i class="wgnl ${d===today()?'t':''}" style="top:${hp(nowM/60-lo)}"></i>`:''}${tm.map(g=>{const k=g.t.id+'@'+d,op=!!S.tOpen[k];return `<div class="wgb tm ${op?'open':''}"${(g.kids||[]).length&&!op?` data-kids="${g.kids.length}" title="${g.kids.length} Aufgabe(n) – antippen zum Aufklappen"`:''} role="button" tabindex="0" data-act="texp" data-id="${g.t.id}" data-key="${k}" style="--pc2:${proj(g.t.project).color};top:${hp(g.s/60-lo)};${op?'min-height':'height'}:max(10px,calc(var(--hpx)*${(g.e-g.s)/60} - 1px));left:calc(${g.c*100/g.n}% + 1px);width:calc(${100/g.n}% - 2px)">${inner(g)}${op?`<button type="button" class="wgear" data-act="edit" data-id="${g.t.id}" aria-label="Termin einstellen">${I.gear.replace('width="18" height="18"','width="14" height="14"')}</button><button type="button" class="wgadd" data-act="new" data-due="${d}" data-time="${g.t.time}">+ Aufgabe hinzufügen</button>`:''}</div>`}).join('')}${free.map(g=>`<div role="button" tabindex="0" class="wgb fr ${g.t.done?'done':''}" data-act="edit" data-id="${g.t.id}" style="--pcol:${proj(g.t.project).color};--pc:var(--p${g.t.prio});${pos(g)};left:calc(${g.c*100/g.n}% + 1px);width:calc(${100/g.n}% - 2px)"><button type="button" class="wgfc" data-act="toggle" data-id="${g.t.id}" aria-label="Erledigen"></button>${inner(g)}</div>`).join('')}</div>`;
 }
 function vUpWeek(){
   const d0=fromIso(today());d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
@@ -6792,6 +6746,37 @@ function endMove(apply){
 }
 document.addEventListener('pointerup',()=>endMove(true));
 document.addEventListener('pointercancel',()=>endMove(false));
+/* Ganztägige Aufgaben (Chips) in der Wochenansicht verschieben: auf einen anderen Tag ziehen oder ins Zeitraster legen */
+let cm=null;
+document.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const ch=e.target.closest&&e.target.closest('.wgchip');if(!ch||e.target.closest('.wgkc'))return;
+  const t=data.tasks.find(x=>x.id===ch.dataset.id);if(!t)return;
+  cm={t,ch,cell:ch.closest('.wga'),x:e.clientX,y:e.clientY,active:false,pid:e.pointerId,pt:e.pointerType,hit:null,gcol:null,min:0};
+  cm.go=()=>{if(!cm||cm.active)return;clearTimeout(cm.timer);cm.active=true;ch.classList.add('mv');if(cm.cell)cm.cell.style.zIndex=9;try{ch.setPointerCapture(cm.pid)}catch(x){}try{if(cm.pt!=='mouse'&&navigator.vibrate)navigator.vibrate(15)}catch(x){}};
+  cm.timer=setTimeout(()=>{if(cm)cm.go()},380);
+});
+document.addEventListener('pointermove',e=>{
+  if(!cm)return;const dx=e.clientX-cm.x,dy=e.clientY-cm.y;
+  if(!cm.active){const d=Math.hypot(dx,dy);if(cm.pt==='mouse'&&d>5)cm.go();else if(d>10){clearTimeout(cm.timer);cm=null;return}else return}
+  e.preventDefault();cm.ch.style.transform=`translate(${dx}px,${dy}px)`;
+  document.querySelectorAll('.wga.drop,.wgc.drop').forEach(x=>x.classList.remove('drop'));cm.hit=null;cm.gcol=null;
+  const gc=[...document.querySelectorAll('.wgs .wgc')].find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom});
+  if(gc){const r=gc.getBoundingClientRect(),k=+gc.dataset.n,lo=+gc.dataset.lo;cm.gcol=gc;cm.min=Math.max(0,Math.min(1380,lo*60+Math.floor((e.clientY-r.top)/(r.height/k)*4)*15));gc.classList.add('drop')}
+  else{const cells=[...document.querySelectorAll('.wgs .wga')],hit=cells.find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right});if(hit){cm.hit=hit;hit.classList.add('drop')}}
+});
+function endChip(apply){
+  if(!cm)return;clearTimeout(cm.timer);const c=cm;cm=null;if(!c.active)return;
+  c.ch.classList.remove('mv');c.ch.style.transform='';if(c.cell)c.cell.style.zIndex='';
+  document.querySelectorAll('.wga.drop,.wgc.drop').forEach(x=>x.classList.remove('drop'));
+  moved=true;setTimeout(()=>{moved=false},400);if(!apply)return;
+  const t=c.t;
+  if(c.gcol){t.due=c.gcol.dataset.d;t.time=fromMin(c.min);t.dur=t.dur||30;t.fired=[];commit();toast('Eingeplant: '+WDS[fromIso(t.due).getDay()]+' '+t.time);return}
+  if(c.hit){const idx=[...document.querySelectorAll('.wgs .wga')].indexOf(c.hit),col=[...document.querySelectorAll('.wgs .wgc')][idx],d=col&&col.dataset.d;
+    if(d&&d!==t.due){t.due=d;t.fired=[];commit();toast('Verschoben auf '+WDS[fromIso(d).getDay()]+' '+fromIso(d).getDate()+'.'+(fromIso(d).getMonth()+1)+'.')}}
+}
+document.addEventListener('pointerup',()=>endChip(true));
+document.addEventListener('pointercancel',()=>endChip(false));
 /* Raster mit gedrückter rechter Maustaste verschieben (Hand-Scroll) */
 let pan=null;
 document.addEventListener('pointerdown',e=>{
