@@ -454,6 +454,7 @@ html,.tside,.mc-right,.wgs{scrollbar-width:thin}
 #bot.b3.big #bcan{top:0;bottom:auto;height:100%}#bot.big .btools{display:flex}
 #botchat .bcm.typ{display:flex;gap:4px;padding:10px 14px}#botchat .bcm.typ i{width:7px;height:7px;border-radius:50%;background:var(--muted,#888);animation:bty 1s ease-in-out infinite}#botchat .bcm.typ i:nth-child(2){animation-delay:.15s}#botchat .bcm.typ i:nth-child(3){animation-delay:.3s}@keyframes bty{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 #botchat .bcm ol{margin:4px 0 0;padding-left:20px}
+#botchat .bch .bai{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:3px 8px;margin-right:6px;color:var(--muted,#888);background:none;cursor:pointer}#botchat .bcb{margin-top:4px;padding:6px 10px;border-radius:8px;border:0;background:var(--accent,#2f6bf0);color:#fff;font:inherit;font-size:13px;cursor:pointer}
 body.botbig #botchat{width:330px;height:min(430px,calc(100vh - 28px))}
 #bot .btools{position:absolute;right:4px;bottom:4px;display:flex;gap:6px;z-index:4}
 #bot .bt{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(10,16,40,.22);padding:0}
@@ -5081,7 +5082,9 @@ function wikiReply(term){
 function chatHandle(raw){
   const q=cnorm(raw);if(!q)return;
   chatAdd('me',esc(raw));botPlay('think');BCH.typing=true;chatRender();
-  setTimeout(()=>{BCH.typing=false;try{chatRespond(raw)}catch(e){console.error(e);botReply('Hoppla, da ist bei mir etwas schiefgelaufen. Versuch es bitte nochmal anders.','','sorry')}},450+Math.random()*450);
+  const rules=()=>setTimeout(()=>{BCH.typing=false;try{chatRespond(raw)}catch(e){console.error(e);botReply('Hoppla, da ist bei mir etwas schiefgelaufen. Versuch es bitte nochmal anders.','','sorry')}},450+Math.random()*450);
+  if(aiOn()&&!BCH.dlg&&!BCH.learn){aiAsk(raw).then(ok=>{if(!ok){BCH.typing=true;chatRender();rules()}});return}
+  rules();
 }
 function setTimerChat(min,label){
   clearTimeout(CTX.timer);const end=Date.now()+min*60000;CTX.timerEnd=end;
@@ -5133,6 +5136,87 @@ function dlgStep(raw,q){
     if(!/^(normal|standard|egal|weiß nicht|ohne|keine?|passt|ok|okay)/.test(q)){const dm=q.replace(',','.').match(/(\d+(?:\.\d+)?)\s*(min|minuten|m|std|stunde|stunden|h)?/);if(!dm)return botReply('Die Dauer habe ich nicht verstanden. Schreib zum Beispiel <i>45 Min</i> oder <i>1,5 Std</i>.','','confused');const n=parseFloat(dm[1]),u=dm[2]||'';dur=Math.round(/^(std|stunde|stunden|h)/.test(u)||(!u&&n<=8)?n*60:n)}
     CTX.pendDur=Math.max(5,Math.min(dur,1440));return dlgFin(D)}
 }
+/* ---------- KI-Modus (optional): Claude per Schlüssel, nur auf diesem Gerät gespeichert ---------- */
+const AIK={get key(){try{return localStorage.getItem('naoAiKey')||''}catch(e){return ''}},set key(v){try{v?localStorage.setItem('naoAiKey',v):localStorage.removeItem('naoAiKey')}catch(e){}},
+ get model(){try{return localStorage.getItem('naoAiModel')||'claude-haiku-5-5'}catch(e){return 'claude-haiku-5-5'}}};
+const aiOn=()=>!!AIK.key&&BCH.aiOff!==true;
+BCH.aiHist=[];
+const AI_TOOLS=[
+ {name:'create_task',description:'Legt eine Aufgabe (type todo) oder einen Termin (type termin, hat Uhrzeit und Dauer) an. Termine brauchen ein Datum und eine Uhrzeit. Unteraufgaben gleich mitgeben.',input_schema:{type:'object',properties:{type:{type:'string',enum:['todo','termin']},title:{type:'string'},date:{type:'string',description:'YYYY-MM-DD'},time:{type:'string',description:'HH:MM'},duration_min:{type:'integer'},priority:{type:'integer',description:'1 (höchste) bis 4 (niedrigste, Standard)'},project:{type:'string',description:'Name eines vorhandenen Projekts'},repeat:{type:'string',description:'Wiederholung als deutscher Text, z. B. "jeden Mittwoch"'},notes:{type:'string'},subtasks:{type:'array',items:{type:'string'}}},required:['type','title']}},
+ {name:'update_task',description:'Ändert eine vorhandene Aufgabe oder einen Termin (Felder, die fehlen, bleiben). Leerer String bei date/time löscht den Wert.',input_schema:{type:'object',properties:{id:{type:'string'},title:{type:'string'},type:{type:'string',enum:['todo','termin']},date:{type:'string'},time:{type:'string'},duration_min:{type:'integer'},priority:{type:'integer'},project:{type:'string'},repeat:{type:'string'},notes:{type:'string'}},required:['id']}},
+ {name:'add_subtasks',description:'Fügt Unteraufgaben zu einer vorhandenen Aufgabe oder einem Termin hinzu.',input_schema:{type:'object',properties:{id:{type:'string'},subtasks:{type:'array',items:{type:'string'}}},required:['id','subtasks']}},
+ {name:'complete_task',description:'Hakt eine Aufgabe ab (wiederkehrende springen zum nächsten Termin, andere werden gelöscht).',input_schema:{type:'object',properties:{id:{type:'string'}},required:['id']}},
+ {name:'delete_task',description:'Löscht eine Aufgabe oder einen Termin. Nur aufrufen, nachdem der Nutzer das ausdrücklich bestätigt hat, sonst zuerst nachfragen.',input_schema:{type:'object',properties:{id:{type:'string'}},required:['id']}},
+ {name:'set_timer',description:'Startet einen Timer im Chat.',input_schema:{type:'object',properties:{minutes:{type:'number'},label:{type:'string'}},required:['minutes']}}
+];
+function aiSystem(){
+  const t=new Date(),d=today(),nm=CTX.name||(data.settings.name||'').split(' ')[0];
+  const tasks=data.tasks.filter(x=>!x.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).slice(0,90).map(x=>{const p=data.projects.find(z=>z.id===x.project);return `${x.id}|${x.type==='termin'?'Termin':'Aufgabe'}|${x.title}|${x.due||'-'}|${x.time||'-'}|${x.dur||''}min|P${x.prio||4}|${p?p.name:'Eingang'}${x.repeat?'|wiederholt':''}${(x.sub&&x.sub.length)?'|Unter: '+x.sub.map(s=>s.t).join('; '):''}`}).join('\n');
+  return `Du bist der Assistent der To-do- und Kalender-App des Nutzers${nm?' ('+nm+')':''}, ein kleiner NAO-Roboter unten links. Du sprichst Deutsch (Schweizer Rechtschreibung ohne ß ist okay, aber normales Hochdeutsch bevorzugt), freundlich, locker und kurz, wie ein hilfreicher Mensch im Chat. Verstehe Tippfehler und Umgangssprache sicher. Du kannst auch allgemeine Fragen beantworten, Rat geben und frei plaudern, nicht nur die App bedienen.
+Heute ist ${WD[t.getDay()]}, ${d}, es ist ${pad2(t.getHours())}:${pad2(t.getMinutes())} Uhr.
+Begriffe: Eine AUFGABE (todo) wird erledigt und abgehakt, hat optional Datum und Priorität. Ein TERMIN hat festes Datum, Uhrzeit und Dauer (Standard 60 Min), wird nicht abgehakt und kann sich wiederholen. Beide können Unteraufgaben haben.
+Regeln: 1. Änderungen machst du ausschliesslich mit den Werkzeugen, erfinde nichts. 2. Wenn etwas unklar ist (Datum, Uhrzeit, welcher Eintrag gemeint ist, Aufgabe oder Termin), frag kurz nach, bevor du handelst. Bei Terminen fehlende Uhrzeit nachfragen. 3. Mehrere Dinge in einer Nachricht erledigst du in einem Zug, auch mehrere Aufgaben oder Termine. 4. Lösche nur nach ausdrücklicher Bestätigung, frag vorher einmal nach. 5. Nach einer Änderung bestätige in einem Satz, was genau eingetragen wurde (Titel, Tag, Uhrzeit). 6. Relative Angaben (morgen, Freitag, nächste Woche) rechnest du anhand des heutigen Datums in YYYY-MM-DD um. 7. Antworte ohne Markdown-Überschriften, kurze Listen mit Bindestrich sind okay.
+Vorhandene Projekte: ${data.projects.map(p=>p.name).join(', ')||'keine'}.
+Offene Einträge (id|Art|Titel|Datum|Zeit|Dauer|Prio|Projekt):
+${tasks||'(keine)'}`;
+}
+function aiTask(o,src){
+  const isT=o.type==='termin',pr=data.projects.find(p=>cnorm(p.name)===cnorm(o.project||''));
+  const rp=o.repeat?(parse('x '+o.repeat).repeat||''):'';
+  const t={id:uid(),title:String(o.title||'').trim()||'Ohne Titel',type:isT?'termin':'todo',note:o.notes||'',done:false,due:o.date||(isT?today():null),time:o.time||'',dur:o.duration_min||(isT?60:30),prio:Math.min(4,Math.max(1,o.priority||4)),project:pr?pr.id:'inbox',repeat:rp,sub:(o.subtasks||[]).filter(Boolean).map(x=>({t:String(x),done:false})),rems:[],fired:[],created:today(),by:SESS&&SESS.uid||null,byn:SESS&&SESS.name||null};
+  data.tasks.push(t);return t;
+}
+function aiRun(name,a){
+  try{
+    if(name==='create_task'){if(!a.title)return {error:'title fehlt'};if(a.date&&!/^\d{4}-\d{2}-\d{2}$/.test(a.date))return {error:'date muss YYYY-MM-DD sein'};if(a.time&&!/^\d{1,2}:\d{2}$/.test(a.time))return {error:'time muss HH:MM sein'};const t=aiTask(a);commit();CTX.created=t;return {ok:true,id:t.id,eingetragen:`${t.type==='termin'?'Termin':'Aufgabe'} "${t.title}"${t.due?' am '+t.due:''}${t.time?' um '+t.time:''}${(t.sub&&t.sub.length)?' mit '+t.sub.length+' Unteraufgaben':''}`}}
+    const t=a.id&&data.tasks.find(x=>x.id===a.id);
+    if(name!=='set_timer'&&!t)return {error:'Eintrag mit dieser id nicht gefunden'};
+    if(name==='update_task'){if(a.title!=null)t.title=a.title;if(a.type)t.type=a.type;if(a.date!=null)t.due=a.date||null;if(a.time!=null)t.time=a.time;if(a.duration_min)t.dur=a.duration_min;if(a.priority)t.prio=Math.min(4,Math.max(1,a.priority));if(a.notes!=null)t.note=a.notes;if(a.repeat!=null)t.repeat=a.repeat?(parse('x '+a.repeat).repeat||''):'';if(a.project!=null){const p=data.projects.find(z=>cnorm(z.name)===cnorm(a.project));t.project=p?p.id:'inbox'}commit();return {ok:true}}
+    if(name==='add_subtasks'){t.sub=t.sub||[];(a.subtasks||[]).filter(Boolean).forEach(x=>t.sub.push({t:String(x),done:false}));commit();return {ok:true,anzahl:t.sub.length}}
+    if(name==='complete_task'){toggle(t.id);return {ok:true}}
+    if(name==='delete_task'){if(!/^(ja|jap|jo|klar|ok|okay|mach|bitte|lösch|lösche|genau|sicher|gerne|ja bitte|ja klar)\b/.test(BCH.aiLast||''))return {error:'Der Nutzer hat noch nicht ausdrücklich bestätigt. Frag nach und lösche erst nach seinem Ja.'};const i=data.tasks.indexOf(t);data.tasks.splice(i,1);commit();return {ok:true}}
+    if(name==='set_timer'){setTimerChat(Math.max(1/60,Number(a.minutes)||25),a.label);return {ok:true}}
+    return {error:'unbekanntes Werkzeug'};
+  }catch(e){return {error:String(e.message||e)}}
+}
+const aiFmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n- /g,'\n• ').replace(/\n/g,'<br>');
+async function aiAsk(raw){
+  BCH.aiLast=cnorm(raw);
+  const msgs=BCH.aiHist.slice(-14).concat([{role:'user',content:raw}]),ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),45000);let did=false;
+  try{
+    for(let it=0;it<6;it++){
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':AIK.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AIK.model,max_tokens:1200,system:aiSystem(),tools:AI_TOOLS,messages:msgs})});
+      if(!r.ok){let m='';try{m=(await r.json()).error.message||''}catch(e){}const err=new Error(r.status+' '+m);err.status=r.status;throw err}
+      const j=await r.json(),tu=(j.content||[]).filter(b=>b.type==='tool_use');
+      if(j.stop_reason==='tool_use'&&tu.length){
+        msgs.push({role:'assistant',content:j.content});
+        msgs.push({role:'user',content:tu.map(b=>{did=true;return {type:'tool_result',tool_use_id:b.id,content:JSON.stringify(aiRun(b.name,b.input||{}))}})});
+        continue}
+      const txt=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim()||'Okay.';
+      BCH.aiHist.push({role:'user',content:raw},{role:'assistant',content:txt});if(BCH.aiHist.length>24)BCH.aiHist.splice(0,2);
+      BCH.typing=false;botReply(aiFmt(txt),'',did?'done':(/\?\s*$/.test(txt)?'curious':'talk'));return true}
+    BCH.typing=false;botReply('Ich habe mich verheddert. Sag es bitte nochmal kürzer.','','sorry');return true;
+  }catch(e){
+    BCH.typing=false;chatRender();
+    const st=e&&e.status;
+    if(st===401||st===403){chatAdd('bot','<div class="bcs">Der KI-Schlüssel wurde abgelehnt. Tippe oben auf <b>KI</b> und gib ihn neu ein. Bis dahin nutze ich meinen Offline-Modus.</div>')}
+    else if(st===429||st===529){chatAdd('bot','<div class="bcs">Die KI ist gerade überlastet oder das Limit ist erreicht. Ich nutze kurz meinen Offline-Modus.</div>')}
+    else if(!BCH.aiNote||Date.now()-BCH.aiNote>600000){BCH.aiNote=Date.now();chatAdd('bot','<div class="bcs">Die KI ist nicht erreichbar (Internet oder Sperre). Ich nutze meinen Offline-Modus.</div>')}
+    return false}
+  finally{clearTimeout(to)}
+}
+function aiSetup(){
+  const on=!!AIK.key;
+  chatAdd('bot',on?`<b>KI ist an.</b> Dein Schlüssel liegt nur auf diesem Gerät. Modell: ${esc(AIK.model)}.<br><button type="button" class="bcb" data-ai="off">KI ausschalten und Schlüssel löschen</button> <button type="button" class="bcb" data-ai="new">Schlüssel ändern</button>`
+   :`<b>KI einschalten</b><br>Dann antworte ich wie eine KI: freie Gespräche, mehrere Aufgaben und Termine auf einmal, Rückfragen. Du brauchst dafür einen API-Schlüssel von Anthropic (console.anthropic.com). Er wird nur auf diesem Gerät gespeichert. Deine Nachrichten und offenen Aufgaben gehen dann an Anthropic, die Nutzung kostet wenige Rappen pro Tag.<br><input type="password" id="bckey" placeholder="sk-ant-…" autocomplete="off" style="width:100%;margin:8px 0;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)"><button type="button" class="bcb" data-ai="save">Speichern</button>`);
+}
+function aiClick(e){
+  const b=e.target.closest&&e.target.closest('[data-ai]');if(!b)return;const a=b.dataset.ai;
+  if(a==='save'){const i=document.querySelector('#bckey'),v=(i&&i.value||'').trim();if(!/^sk-/.test(v)){chatAdd('bot','Das sieht nicht wie ein Schlüssel aus. Er beginnt mit <b>sk-</b>.');return}AIK.key=v;BCH.aiOff=false;i.value='';i.type='text';i.value='gespeichert';i.disabled=true;chatAdd('bot','Gespeichert. Ab jetzt antworte ich als KI. Sag zum Beispiel: <b>„Schreib mir morgen um 9 Zahnarzt als Termin ein und dazu Versicherungskarte und Röntgenbilder“</b>.');botPlay('done')}
+  if(a==='off'){AIK.key='';chatAdd('bot','KI aus, Schlüssel gelöscht. Ich nutze wieder meinen Offline-Modus.')}
+  if(a==='new'){AIK.key='';aiSetup()}
+}
+
 function chatRespond(raw,inner){
   let q=cnorm(raw);const L=CTX.last;CTX.last=null;CTX.fell=false;
   if(!inner&&BCH.dlg){if(BCH.dlg.type==='sub'&&lookCmd(q))BCH.dlg=null;else return dlgStep(raw,q)}
@@ -5380,9 +5464,10 @@ function chatMic(){
 function chatBuild(){
   if(document.querySelector('#botchat'))return;
   const d=document.createElement('div');d.id='botchat';
-  d.innerHTML=`<div class="bch"><b>Assistent</b><button type="button" id="bcx" aria-label="Chat schließen">×</button></div><div id="bcmsgs" role="log" aria-live="polite"></div><div class="bcq"><button type="button" data-q="Plane meinen Tag">Tag planen</button><button type="button" data-q="Was steht heute an?">Heute</button><button type="button" data-q="Was ist überfällig?">Rückstand</button><button type="button" data-q="Was soll ich zuerst machen?">Vorschlag</button><button type="button" data-q="Diese Woche">Woche</button><button type="button" data-q="Hilfe">Hilfe</button></div><form id="bcf" autocomplete="off"><button type="button" id="bcmic" aria-label="Sprechen">🎤</button><input id="bcin" placeholder="Schreib dem Assistenten …" aria-label="Nachricht"><button type="submit" id="bcsend" aria-label="Senden">➤</button></form>`;
+  d.innerHTML=`<div class="bch"><b>Assistent</b><span style="flex:1"></span><button type="button" id="bcai" class="bai" title="KI einschalten">KI</button><button type="button" id="bcx" aria-label="Chat schließen">×</button></div><div id="bcmsgs" role="log" aria-live="polite"></div><div class="bcq"><button type="button" data-q="Plane meinen Tag">Tag planen</button><button type="button" data-q="Was steht heute an?">Heute</button><button type="button" data-q="Was ist überfällig?">Rückstand</button><button type="button" data-q="Was soll ich zuerst machen?">Vorschlag</button><button type="button" data-q="Diese Woche">Woche</button><button type="button" data-q="Hilfe">Hilfe</button></div><form id="bcf" autocomplete="off"><button type="button" id="bcmic" aria-label="Sprechen">🎤</button><input id="bcin" placeholder="Schreib dem Assistenten …" aria-label="Nachricht"><button type="submit" id="bcsend" aria-label="Senden">➤</button></form>`;
   document.body.appendChild(d);
   d.querySelector('#bcx').onclick=()=>chatToggle(false);
+  d.querySelector('#bcai').onclick=()=>{aiSetup()};d.querySelector('#bcmsgs').addEventListener('click',aiClick);
   d.querySelector('#bcmic').onclick=chatMic;
   d.querySelector('#bcin').addEventListener('input',()=>{if(Date.now()-(BCH.lt||0)>5000){BCH.lt=Date.now();botPlay('listen')}});
   d.querySelector('#bcf').onsubmit=e=>{e.preventDefault();const i=d.querySelector('#bcin'),v=i.value.trim();if(!v)return;i.value='';botAct();chatHandle(v)};
@@ -6551,7 +6636,7 @@ function vSettings(){
     <div class="chips" style="justify-content:flex-start;margin:10px 0 0">${[15,30,45,60,90,120].map(m=>`<button class="chip ${(st.dur||60)===m?'on':''}" data-act="sdur" data-v="${m}">${durTxt(m)}</button>`).join('')}</div></div>`;
   h+=`<div class="card"><b>Daten sichern und übertragen</b><p style="margin-top:2px">Kopiere alle Daten als Text und füge sie in einer anderen Installation der App ein. Beim Importieren werden alle Daten in dieser App ersetzt.</p>
     <textarea id="imp" class="in" rows="3" placeholder="Hier den kopierten Text einfügen" style="margin-top:10px"></textarea>
-    <div class="actions" style="margin-top:8px"><button class="btn" data-act="dexp">Daten kopieren</button><button class="btn pri" data-act="dimp">Importieren</button></div></div>`;
+    <div class="actions" style="margin-top:8px"><button class="btn" data-act="dexp">Daten kopieren</button><button class="btn" data-act="dfile">Datei wählen</button><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" style="display:none"><button class="btn pri" data-act="dimp">Importieren</button></div></div>`;
   return h;
 }
 function settingsCard(){
@@ -6758,10 +6843,11 @@ document.addEventListener('click',e=>{
     case 'sdef':data.settings[el.dataset.k]=el.dataset.v;if(el.dataset.k==='mode'||el.dataset.k==='style')applyTheme();commit();break;
     case 'restore':restoreDone(el.dataset.k);break;
     case 'donemore':S.doneN=(S.doneN||15)+30;render();break;
+    case 'dfile':{const fi=$('#impf');if(fi){fi.value='';fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const ta=$('#imp');if(ta){ta.value=String(rd.result||'');toast('Datei geladen, jetzt auf Importieren tippen')}};rd.readAsText(f)};fi.click()}break}
     case 'dexp':{const txt=JSON.stringify(data),ta=$('#imp');if(ta){ta.value=txt;ta.select()}
       try{navigator.clipboard.writeText(txt).then(()=>toast('Daten kopiert'),()=>toast('Text markiert, bitte kopieren'))}catch(x){toast('Text markiert, bitte kopieren')}break}
     case 'dimp':{try{const d=JSON.parse($('#imp').value);if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.projects)||!d.projects.length)throw 0;
-      d.settings=d.settings||{sound:true};d.log=d.log||[];d.snoozes=d.snoozes||[];d.timer=d.timer||{mode:'idle'};
+      d.settings=d.settings||{sound:true};if(!d.settings.name&&data.settings&&data.settings.name)d.settings.name=data.settings.name;d.log=d.log||[];d.snoozes=d.snoozes||[];d.timer=d.timer||{mode:'idle'};
       data=d;S.proj=null;rollover();save();render();toast('Daten importiert')}catch(x){toast('Das ist keine gültige Sicherung')}break}
     case 'sgoal':data.settings.goal=+el.dataset.v;commit();break;
     case 'exdel':data.log=data.log.filter(e=>!e.ex);commit();toast('Beispieldaten entfernt');break;
