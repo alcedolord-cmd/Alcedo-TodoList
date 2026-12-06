@@ -4784,7 +4784,7 @@ function botMount(){
   chatBuild();
     botEl.querySelector('#bbchat').addEventListener('click',e=>{e.stopPropagation();botAct();chatToggle()});
   
-  document.addEventListener('pointerdown',e=>{const c=document.querySelector('#botchat');if(!c||!c.classList.contains('on'))return;if(e.target.closest&&(e.target.closest('#botchat')||e.target.closest('#bot')||e.target.closest('.toast')))return;chatToggle(false)},true);
+  document.addEventListener('pointerdown',e=>{const c=document.querySelector('#botchat');if(!c||!c.classList.contains('on'))return;if(e.target.closest&&(e.target.closest('#botchat')||e.target.closest('#bot')||e.target.closest('.toast')))return;chatToggle(false);const kill=ev=>{ev.stopPropagation();ev.preventDefault();document.removeEventListener('click',kill,true)};document.addEventListener('click',kill,true);setTimeout(()=>document.removeEventListener('click',kill,true),700)},true);
   ['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>botAct(),{passive:true}));
   setInterval(()=>{
     if(!botEl||botEl.style.display==='none')return;
@@ -4826,6 +4826,198 @@ function chatRender(){
 }
 function botReply(html,plain,anim){chatAdd('bot',html,plain);botPlay(anim||'talk');botLast=Date.now();botSound({idea:'hmm',done:'ok',wave:'greet',search:'err',work:'work'}[anim]||'ans')}
 function listHtml(arr){return '<ul>'+arr.map(x=>'<li>'+esc(fmtT(x))+'</li>').join('')+'</ul>'}
+/* ---------- Wissensdatenbank (lokal, ohne Internet) ---------- */
+const KBCAP=Object.fromEntries('Schweiz:Bern;Deutschland:Berlin;Österreich:Wien;Frankreich:Paris;Italien:Rom;Spanien:Madrid;Portugal:Lissabon;Grossbritannien:London;Großbritannien:London;England:London;Irland:Dublin;Niederlande:Amsterdam;Holland:Amsterdam;Belgien:Brüssel;Luxemburg:Luxemburg;Dänemark:Kopenhagen;Schweden:Stockholm;Norwegen:Oslo;Finnland:Helsinki;Island:Reykjavik;Polen:Warschau;Tschechien:Prag;Slowakei:Bratislava;Ungarn:Budapest;Slowenien:Ljubljana;Kroatien:Zagreb;Serbien:Belgrad;Rumänien:Bukarest;Bulgarien:Sofia;Griechenland:Athen;Türkei:Ankara;Russland:Moskau;Ukraine:Kiew;Liechtenstein:Vaduz;USA:Washington D. C.;Kanada:Ottawa;Mexiko:Mexiko-Stadt;Brasilien:Brasília;Argentinien:Buenos Aires;Chile:Santiago;Peru:Lima;Kolumbien:Bogotá;Kuba:Havanna;China:Peking;Japan:Tokio;Südkorea:Seoul;Indien:Neu-Delhi;Thailand:Bangkok;Vietnam:Hanoi;Indonesien:Jakarta;Australien:Canberra;Neuseeland:Wellington;Ägypten:Kairo;Südafrika:Pretoria;Marokko:Rabat;Kenia:Nairobi;Nigeria:Abuja;Israel:Jerusalem;Iran:Teheran;Irak:Bagdad;Saudi-Arabien:Riad;Pakistan:Islamabad;Estland:Tallinn;Lettland:Riga;Litauen:Vilnius;Malta:Valletta;Zypern:Nikosia'.split(';').map(x=>x.split(':')).map(([a,b])=>[a.toLowerCase(),b]));
+const KBKT=Object.fromEntries('Zürich:Zürich;Bern:Bern;Luzern:Luzern;Uri:Altdorf;Schwyz:Schwyz;Obwalden:Sarnen;Nidwalden:Stans;Glarus:Glarus;Zug:Zug;Freiburg:Freiburg;Solothurn:Solothurn;Basel-Stadt:Basel;Basel-Landschaft:Liestal;Schaffhausen:Schaffhausen;Appenzell Ausserrhoden:Herisau;Appenzell Innerrhoden:Appenzell;St. Gallen:St. Gallen;Graubünden:Chur;Aargau:Aarau;Thurgau:Frauenfeld;Tessin:Bellinzona;Waadt:Lausanne;Wallis:Sitten;Neuenburg:Neuenburg;Genf:Genf;Jura:Delsberg'.split(';').map(x=>x.split(':')).map(([a,b])=>[a.toLowerCase(),b]));
+const KBEN=Object.fromEntries('hallo:hello;tschüss:goodbye;danke:thank you;bitte:please;ja:yes;nein:no;wasser:water;brot:bread;haus:house;auto:car;katze:cat;hund:dog;buch:book;schule:school;arbeit:work;freund:friend;liebe:love;zeit:time;tag:day;nacht:night;morgen:tomorrow;heute:today;gestern:yesterday;essen:food;trinken:to drink;schnell:fast;langsam:slow;gross:big;klein:small;gut:good;schlecht:bad;stadt:city;strasse:street;wo:where;wann:when;warum:why;wie:how;was:what;wer:who;computer:computer;handy:mobile phone;aufgabe:task;termin:appointment;woche:week;monat:month;jahr:year;sonne:sun;mond:moon;regen:rain;schnee:snow;apfel:apple;milch:milk;kaffee:coffee;tee:tea;käse:cheese;fenster:window;tür:door;tisch:table;stuhl:chair;bett:bed;kind:child;mutter:mother;vater:father;bruder:brother;schwester:sister;lehrer:teacher;arzt:doctor;geld:money;glück:luck;spass:fun;spaß:fun;entschuldigung:sorry;viel glück:good luck;guten morgen:good morning;gute nacht:good night;wie geht es dir:how are you;ich liebe dich:i love you'.split(';').map(x=>x.split(':')));
+const KBFR={hallo:'bonjour',tschüss:'au revoir',danke:'merci',bitte:"s'il vous plaît",ja:'oui',nein:'non',wasser:'eau',brot:'pain',haus:'maison',katze:'chat',hund:'chien',freund:'ami',liebe:'amour',guten:'bon',morgen:'demain',heute:"aujourd'hui",schule:'école',buch:'livre',kaffee:'café',milch:'lait',käse:'fromage',entschuldigung:'pardon'};
+const KBES={hallo:'hola',tschüss:'adiós',danke:'gracias',bitte:'por favor',ja:'sí',nein:'no',wasser:'agua',brot:'pan',haus:'casa',katze:'gato',hund:'perro',freund:'amigo',liebe:'amor',morgen:'mañana',heute:'hoy',schule:'escuela',buch:'libro'};
+const KBIT={hallo:'ciao',tschüss:'arrivederci',danke:'grazie',bitte:'prego',ja:'sì',nein:'no',wasser:'acqua',brot:'pane',haus:'casa',katze:'gatto',hund:'cane',freund:'amico',liebe:'amore',morgen:'domani',heute:'oggi',schule:'scuola',buch:'libro',kaffee:'caffè'};
+const UN={mm:['l',.001],millimeter:['l',.001],cm:['l',.01],zentimeter:['l',.01],m:['l',1],meter:['l',1],km:['l',1000],kilometer:['l',1000],meile:['l',1609.344],meilen:['l',1609.344],mile:['l',1609.344],miles:['l',1609.344],zoll:['l',.0254],inch:['l',.0254],fuß:['l',.3048],fuss:['l',.3048],yard:['l',.9144],
+ mg:['m',1e-6],g:['m',.001],gramm:['m',.001],kg:['m',1],kilo:['m',1],kilogramm:['m',1],tonne:['m',1000],tonnen:['m',1000],t:['m',1000],pfund:['m',.45359237],lb:['m',.45359237],unze:['m',.0283495],unzen:['m',.0283495],
+ ml:['v',.001],milliliter:['v',.001],dl:['v',.1],l:['v',1],liter:['v',1],gallone:['v',3.78541],gallonen:['v',3.78541],
+ sekunde:['t',1],sekunden:['t',1],sek:['t',1],s:['t',1],minute:['t',60],minuten:['t',60],min:['t',60],stunde:['t',3600],stunden:['t',3600],std:['t',3600],h:['t',3600],tag:['t',86400],tage:['t',86400],tagen:['t',86400],woche:['t',604800],wochen:['t',604800],
+ byte:['d',1],bytes:['d',1],kb:['d',1e3],mb:['d',1e6],gb:['d',1e9],tb:['d',1e12],bit:['d',.125],
+ 'km/h':['s',1/3.6],kmh:['s',1/3.6],'m/s':['s',1],mph:['s',.44704],knoten:['s',.514444]};
+const TEMP={'°c':'c',c:'c',celsius:'c','°f':'f',f:'f',fahrenheit:'f',k:'k',kelvin:'k','°k':'k'};
+const fnum=v=>{const r=Math.abs(v)>=1000?Math.round(v*100)/100:Math.round(v*10000)/10000;return String(r).replace('.',',')};
+function kbCalc(q,raw){
+  let m;
+  /* Einheiten */
+  m=q.replace(/,/g,'.').match(/(-?\d+(?:\.\d+)?)\s*(°?[a-zäöüß\/]+)\s+(?:in|zu|nach|auf)\s+(°?[a-zäöüß\/]+)/);
+  if(m){const v=parseFloat(m[1]),a=m[2],b=m[3];
+    if(TEMP[a]&&TEMP[b]){const toC=TEMP[a]==='c'?v:TEMP[a]==='f'?(v-32)*5/9:v-273.15,r=TEMP[b]==='c'?toC:TEMP[b]==='f'?toC*9/5+32:toC+273.15;return `${fnum(v)} ${a.toUpperCase()} = <b>${fnum(r)} ${b.toUpperCase()}</b>`}
+    if(UN[a]&&UN[b]&&UN[a][0]===UN[b][0])return `${fnum(v)} ${a} = <b>${fnum(v*UN[a][1]/UN[b][1])} ${b}</b>`}
+  /* Zahlensysteme */
+  if(m=q.match(/(?:wie (?:lautet|heißt)|was ist|rechne|wandle|konvertiere|umrechnen)?\s*(?:die zahl )?(0x[0-9a-f]+|[01]+|\d+)\s*(?:\(?(binär|dezimal|hex|hexadezimal)\)?)?\s*(?:in|nach|zu|als)\s*(binär|dezimal|hex|hexadezimal|oktal)/)){
+    let n,src=m[2]||(m[1].startsWith('0x')?'hex':'dezimal');if(m[1].startsWith('0x'))n=parseInt(m[1],16);else n=src==='binär'?parseInt(m[1],2):src.startsWith('hex')?parseInt(m[1],16):parseInt(m[1],10);
+    if(isFinite(n)){const to=m[3];return `${esc(m[1])} (${src}) = <b>${to==='binär'?n.toString(2):to==='oktal'?n.toString(8):to.startsWith('hex')?n.toString(16).toUpperCase():n}</b> (${to})`}}
+  /* Elektro */
+  const nn=s=>parseFloat(s.replace(',','.'));
+  if(m=q.match(/(\d+(?:[.,]\d+)?)\s*(?:v|volt)\b.*?(\d+(?:[.,]\d+)?)\s*(k?)(?:ohm|ω)/)){const U=nn(m[1]),R=nn(m[2])*(m[3]?1000:1),I=U/R;return `Bei ${fnum(U)} V und ${fnum(R)} Ω fließen <b>${fnum(I)} A</b> (I = U / R). Die Leistung ist <b>${fnum(U*I)} W</b> (P = U · I).`}
+  if(m=q.match(/(\d+(?:[.,]\d+)?)\s*(?:a|ampere)\b.*?(\d+(?:[.,]\d+)?)\s*(k?)(?:ohm|ω)/)){const I=nn(m[1]),R=nn(m[2])*(m[3]?1000:1);return `Spannung: <b>${fnum(I*R)} V</b> (U = R · I). Leistung: ${fnum(I*I*R)} W (P = I² · R).`}
+  if(m=q.match(/(\d+(?:[.,]\d+)?)\s*(?:v|volt)\b.*?(\d+(?:[.,]\d+)?)\s*(?:a|ampere)\b/)){const U=nn(m[1]),I=nn(m[2]);return `Widerstand: <b>${fnum(U/I)} Ω</b> (R = U / I), Leistung: ${fnum(U*I)} W.`}
+  if(/reihenschaltung|parallelschaltung|in reihe|parallel/.test(q)&&(m=q.replace(/,/g,'.').match(/(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)(?:\D+(\d+(?:\.\d+)?))?/))){const a=[m[1],m[2],m[3]].filter(Boolean).map(Number);if(/parallel/.test(q)&&!/reihe/.test(q))return `Parallel: R = <b>${fnum(1/a.reduce((s,x)=>s+1/x,0))} Ω</b> (1/R = 1/R₁ + 1/R₂ + …)`;return `In Reihe: R = <b>${fnum(a.reduce((s,x)=>s+x,0))} Ω</b> (R = R₁ + R₂ + …)`}
+  /* Mathe */
+  if(m=q.replace(/,/g,'.').match(/wurzel (?:aus|von)\s*(\d+(?:\.\d+)?)/))return `√${m[1]} = <b>${fnum(Math.sqrt(+m[1]))}</b>`;
+  if(m=q.match(/(\d+)\s*(?:ist|eine)?\s*(?:eine )?primzahl/)||q.match(/ist\s+(\d+)\s+(?:eine )?prim/)){const n=+m[1];let p=n>1;for(let i=2;i*i<=n;i++)if(n%i==0){p=false;break}return p?`Ja, <b>${n}</b> ist eine Primzahl.`:`Nein, ${n} ist keine Primzahl${n>3?' (teilbar durch '+(()=>{for(let i=2;i*i<=n;i++)if(n%i==0)return i})()+')':''}.`}
+  if(m=q.match(/(\d+)\s*(?:!|fakultät)/)||q.match(/fakultät (?:von|aus)\s*(\d+)/)){const n=+m[1];if(n<=20){let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return `${n}! = <b>${r}</b>`}}
+  if(/durchschnitt|mittelwert/.test(q)&&(m=q.replace(/,(?=\s)/g,' ').replace(/(\d),(\d)/g,'$1.$2').match(/-?\d+(?:\.\d+)?/g))&&m.length>1){const a=m.map(Number);return `Durchschnitt: <b>${fnum(a.reduce((s,x)=>s+x,0)/a.length)}</b> (Summe ${fnum(a.reduce((s,x)=>s+x,0))}, ${a.length} Werte)`}
+  if(m=q.match(/(\d+)\s*(?:hoch|\^)\s*(\d+)/))return `${m[1]}^${m[2]} = <b>${fnum(Math.pow(+m[1],+m[2]))}</b>`;
+  if(/\bpi\b|kreiszahl/.test(q)&&!/pizza/.test(q))return 'π ≈ <b>3,14159265358979</b>';
+  /* Datum */
+  const D=iso=>fromIso(iso);
+  if(m=(raw||'').toLowerCase().match(/(?:welcher|was für ein) (?:wochen)?tag (?:war|ist|wird)(?: der| am)?\s*(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{2,4})/)){const d=new Date(+(m[3].length===2?'20'+m[3]:m[3]),+m[2]-1,+m[1]);return `Der ${m[1]}.${m[2]}.${d.getFullYear()} ${d<new Date()?'war':'ist'} ein <b>${WD[d.getDay()]}</b>.`}
+  if(m=q.match(/schaltjahr.*?(\d{4})|(\d{4}).*schaltjahr/)){const y=+(m[1]||m[2]);return (y%4===0&&(y%100!==0||y%400===0))?`Ja, ${y} ist ein Schaltjahr.`:`Nein, ${y} ist kein Schaltjahr.`}
+  if(m=q.match(/(?:wie alt bin ich|alter).*?(?:geboren|jahrgang|bin ich).*?(\d{4})|geboren (?:im jahr |in )?(\d{4}).*wie alt/)){const y=+(m[1]||m[2]);return `Du wirst (oder bist) in diesem Jahr <b>${new Date().getFullYear()-y}</b>.`}
+  const FE={weihnacht:[11,24],silvester:[11,31],neujahr:[0,1],halloween:[9,31],valentinstag:[1,14],bundesfeier:[7,1],nationalfeiertag:[7,1],'1. august':[7,1]};
+  const easter=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,mm=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*mm+114)/31),da=((h+l-7*mm+114)%31)+1;return new Date(y,mo-1,da)};
+  if(/wie (?:viele tage|lange)|wann ist|wann kommt|noch wie lange/.test(q)){
+    const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let tgt=null,nm='';
+    for(const k in FE)if(q.includes(k)){tgt=new Date(now.getFullYear(),FE[k][0],FE[k][1]);if(tgt<t0)tgt=new Date(now.getFullYear()+1,FE[k][0],FE[k][1]);nm=k==='weihnacht'?'Weihnachten':k[0].toUpperCase()+k.slice(1);break}
+    if(!tgt&&/ostern/.test(q)){tgt=easter(now.getFullYear());if(tgt<t0)tgt=easter(now.getFullYear()+1);nm='Ostern'}
+    if(!tgt&&/pfingst/.test(q)){const e=easter(now.getFullYear());tgt=new Date(e.getFullYear(),e.getMonth(),e.getDate()+49);if(tgt<t0){const e2=easter(now.getFullYear()+1);tgt=new Date(e2.getFullYear(),e2.getMonth(),e2.getDate()+49)}nm='Pfingsten'}
+    if(tgt){const n=Math.round((tgt-t0)/864e5);return n===0?`${nm} ist <b>heute</b>!`:`Bis ${nm} sind es noch <b>${n} Tag${n===1?'':'e'}</b> (${tgt.getDate()}.${tgt.getMonth()+1}.${tgt.getFullYear()}).`}}
+  return null;
+}
+/* Fragen-Antworten: [Regex, Antwort] */
+const KB=[
+ /* Roboter, Ich */
+ [/\b(bist du (ein )?(roboter|mensch|echt|lebendig|ki|künstliche intelligenz|computer)|bist du real)\b/,'Ich bin ein kleiner NAO-Roboter, genauer: eine Figur in deiner App, die Regeln und eine große Wissensdatenbank benutzt. Ein Mensch bin ich nicht, aber ich gebe mir Mühe.'],
+ [/\b(wie alt bist du|dein alter)\b/,'Ich bin so alt wie diese App, also ziemlich jung. Echte NAO-Roboter gibt es seit 2006.'],
+ [/\b(wo wohnst|wo lebst|wo bist du)\b/,'Ich wohne unten links in der Seitenleiste, direkt über deinem Profil. Mit Blick auf deine Aufgaben.'],
+ [/\b(lieblingsfarbe|welche farbe magst)\b/,'Blau, was sonst? Das passt zu meinem Outfit.'],
+ [/\b(lieblingsessen|was isst du|hast du hunger|isst du)\b/,'Ich esse nur Strom und Bits. Aber bei einer Pizza würde ich nicht nein sagen, wenn ich Zähne hätte.'],
+ [/\b(schläfst du|bist du müde|schlafen roboter)\b/,'Nach zwei Minuten ohne Aktivität lege ich mich hin. Sonst bin ich wach.'],
+ [/\b(hobby|hobbys|was machst du gern|freizeit)\b/,'Ich plane gern Tage, hake Aufgaben ab und beobachte, wie Listen kürzer werden. Das ist mein Hobby.'],
+ [/\b(hast du (eine )?familie|hast du freunde|geschwister)\b/,'Meine Familie sind die anderen NAO-Roboter dieser Welt. Und du bist mein Lieblingsmensch in dieser App.'],
+ [/\b(liebst du mich|hast du mich lieb|magst du mich)\b/,'Natürlich mag ich dich. Du gibst mir Aufgaben, das ist schon fast Liebe.'],
+ [/\b(heirate mich|willst du mich heiraten)\b/,'Das ist lieb, aber ich bin schon mit deiner Aufgabenliste verheiratet.'],
+ [/\b(sinn des lebens|42)\b.*\?*$/,'Laut „Per Anhalter durch die Galaxis“: 42. Mein Tipp: Eine erledigte Aufgabe pro Tag macht schon glücklich.'],
+ [/\b(kannst du tanzen|tanz|tanze)\b/,'Ich tanze innerlich. Mein Lieblingstanz ist Winken mit Stil.'],
+ [/\b(kannst du singen|sing)\b/,'La la la … ich bleibe lieber beim Planen. Mein Gesang klingt eher nach Modem von 1998.'],
+ [/\b(nao roboter|was ist ein nao|über nao|nao roboter)\b/,'Der NAO ist ein humanoider Roboter, rund 58 cm groß, mit 25 Gelenken. Er stammt von Aldebaran Robotics (später SoftBank) und kam 2006 auf den Markt. Er wird in Schulen, Forschung und beim RoboCup eingesetzt.'],
+ [/\b(wer hat dich (gebaut|programmiert|erfunden|gemacht)|wer ist dein (schöpfer|entwickler|ersteller))\b/,'Mich hat dein Entwickler-Team gebaut, mit viel Geduld und noch mehr Regeln. Ich bin Teil dieser App.'],
+ [/\b(wie funktionierst du|wie funktioniert der assistent|wie arbeitest du|bist du intelligent)\b/,'Ich vergleiche deine Sätze mit vielen Mustern, korrigiere Tippfehler und führe dann Aktionen aus oder schlage etwas nach. Ich bin kein freies KI-Modell, aber ich lerne neue Befehle von dir.'],
+ [/\b(ich liebe dich|ich mag dich|du bist mein freund)\b/,'Das freut mich sehr! Ich mag dich auch.'],
+ [/\b(langweilig|spiel|spielen|spiele)\b.*\b(was|mit mir)\b|\b(lass uns etwas spielen|spiel mit mir)\b/,'Wie wäre es mit einem Rätsel? Sag „Rätsel“. Oder „Würfel“ oder „Münze“.'],
+ [/\b(rätsel|knobel)/,null],
+ [/\b(gedicht|reim|poesie)\b/,'Die Liste ist lang, der Tag ist kurz,<br>doch Schritt für Schritt wird nichts zum Sturz.<br>Was heute klein beginnt als Plan,<br>fängt morgen schon als Erfolg an.'],
+ [/\b(zungenbrecher)\b/,'„Fischers Fritze fischt frische Fische, frische Fische fischt Fischers Fritze.“ Sag es dreimal schnell.'],
+ [/\b(geschichte|märchen|erzähl.*geschichte)\b/,'Es war einmal ein kleiner Roboter, der jeden Tag eine Aufgabenliste bewachte. Eines Tages war sie leer. Er wusste nicht, was er tun sollte, und so tanzte er. Ende.'],
+ /* Produktivität & Lernen */
+ [/\b(pomodoro)\b.*\b(was|erklär|technik|methode)\b|\bwas ist (die )?pomodoro/,'Pomodoro: 25 Minuten konzentriert arbeiten, dann 5 Minuten Pause. Nach vier Runden eine längere Pause von 15 bis 30 Minuten. Sag „Pomodoro“, dann starte ich den Timer.'],
+ [/\b(eisenhower|dringend und wichtig)\b/,'Eisenhower-Matrix: 1. Wichtig und dringend: sofort machen. 2. Wichtig, nicht dringend: einplanen. 3. Dringend, nicht wichtig: delegieren. 4. Weder noch: streichen. Hier in der App passen P1 bis P4 dazu.'],
+ [/\b(zwei minuten regel|2 minuten regel|2-minuten)\b/,'Zwei-Minuten-Regel: Dauert etwas weniger als zwei Minuten, mach es sofort, statt es zu notieren.'],
+ [/\b(eat the frog|frosch essen)\b/,'„Eat the Frog“: Erledige die unangenehmste Aufgabe zuerst. Danach wird der Rest leichter.'],
+ [/\b(smart ziele|smart methode|ziele setzen)\b/,'SMART heißt: Spezifisch, Messbar, Attraktiv, Realistisch, Terminiert. Ein Ziel wie „Bis Freitag Kapitel 3 zusammenfassen“ ist SMART, „Mehr lernen“ nicht.'],
+ [/\b(prokrastination|aufschieben|aufgeschoben|ich schiebe)\b/,'Gegen Aufschieben hilft: Aufgabe in einen 5-Minuten-Start verkleinern, Handy weglegen und einen Timer stellen. Sag „Timer 5 Minuten“, ich fange mit dir an.'],
+ [/\b(konzentrier\w* (mich|dich)|nicht konzentrieren|ablenk\w*)\b/,'Hilft meistens: Handy außer Sichtweite, ein Fenster, ein Ziel, 25-Minuten-Timer. Sag „Fokus“ und ich starte ihn.'],
+ [/\b(lerntipp\w*|besser lernen|wie lerne ich|lernmethode|prüfung|prüfungsvorbereitung|lernen für)\b/,'Lerntipps: 1. Kurze Lerneinheiten mit Pausen. 2. Aktiv abfragen statt nur lesen. 3. Zusammenfassungen selbst schreiben. 4. Stoff über Tage verteilen. 5. Genug schlafen. Soll ich dir Lernblöcke einplanen? Sag „Neue Aufgabe: Lernen morgen 18:00“.'],
+ [/\b(schlaf|schlafen|wie viel schlaf)\b.*\b(tipp|wie viel|gesund|brauche)\b|\bwie viel schlaf\b/,'Erwachsene brauchen meist 7 bis 9 Stunden Schlaf, Jugendliche eher 8 bis 10. Feste Zeiten und kein Bildschirm vor dem Schlafen helfen.'],
+ [/\b(wasser trinken|wie viel (soll|muss) ich trinken|trinken tipp)\b/,'Etwa 1,5 bis 2 Liter am Tag sind für die meisten Erwachsenen gut. Ein Glas Wasser neben dem Schreibtisch hilft.'],
+ [/\b(gewohnheit|gewohnheiten|habit|routine aufbauen)\b/,'Gewohnheiten klappen am besten klein, am gleichen Ort und zur gleichen Zeit. Lege eine wiederkehrende Aufgabe an, zum Beispiel „Lesen jeden Tag 21:00“.'],
+ [/\b(zeitmanagement|zeit einteilen|besser organisieren|organisation tipps)\b/,'Zeitmanagement in drei Schritten: 1. Alles sammeln (Eingang). 2. Wichtiges mit P1/P2 markieren. 3. Dem Tag feste Zeiten geben. Sag „Plane meinen Tag“, dann mache ich Schritt 3.'],
+ [/\b(stress|stressabbau|entspann|beruhig)\w*\b.*\b(tipp|wie|hilfe)\b|\bwie (entspanne|beruhige) ich\b/,'Gegen Stress hilft: 4 Sekunden einatmen, 4 halten, 6 ausatmen, fünfmal. Dazu kurz aufstehen und ans Fenster gehen. Wenn alles zu viel ist, sag „Ich bin überfordert“.'],
+ /* App-Hilfe */
+ [/\bunterschied\b.*\btermin\b.*\baufgabe\b|\bunterschied\b.*\baufgabe\b.*\btermin\b|\btermin oder aufgabe\b|\bwas ist ein termin\b|\bwas ist eine aufgabe\b/,'<b>Aufgabe (Todo)</b>: etwas, das du erledigen und abhaken willst. Hat optional ein Datum und eine Priorität. <b>Termin</b>: etwas mit festem Zeitpunkt und Dauer, zum Beispiel Unterricht oder Arzt. Er wird nicht abgehakt, sondern steht im Tagesablauf und kann sich wiederholen. In beiden kannst du Unteraufgaben haben.'],
+ [/\b(wie|wo)\b.*\b(neue aufgabe|aufgabe (erstellen|anlegen|hinzufügen)|aufgabe hinzu)\b|\bwie lege ich (eine )?aufgabe an\b/,'Oben links auf <b>„Aufgabe hinzufügen“</b> tippen oder mir schreiben: <b>„Neue Aufgabe: Zahnarzt morgen 9 Uhr P2“</b>. Mit <b>p1</b> bis <b>p4</b> setzt du die Priorität, mit <b>#Projekt</b> das Projekt.'],
+ [/\b(wiederhol|jeden montag|regelmäßig|serien?termin|wiederkehrend)\w*\b/,'Wiederholungen schreibst du in den Text: <b>„jeden Mittwoch“</b>, <b>„jedes Wochenende“</b>, <b>„jeden Tag“</b>. Beim Abhaken springt die Aufgabe automatisch zum nächsten Termin.'],
+ [/\b(erinnerung\w*|benachrichtig\w*|alarm|push)\b.*\b(wie|einstellen|setzen|aktivier)\b|\bwie (stelle|setze) ich (eine )?erinnerung\b/,'Öffne eine Aufgabe oder einen Termin und tippe bei <b>Erinnerungen</b> auf Hinzufügen, zum Beispiel „10 Min vorher“. In den Einstellungen findest du außerdem Benachrichtigungen und Ton.'],
+ [/\b(projekt)\b.*\b(teilen|freigeben|einladen|zusammen)\b|\bwie teile ich\b/,'Öffne das Projekt und wähle <b>Teilen</b>. Dann trägst du den Benutzernamen der anderen Person ein. Dafür braucht ihr ein Konto in der Cloud.'],
+ [/\bwie (erstelle|lege|mache) ich (ein )?(neues )?projekt\b|\bneues projekt\b/,'In der Seitenleiste bei <b>Projekte</b> auf das Plus tippen, Namen, Farbe und Symbol wählen. Mit <b>#Projektname</b> beim Schreiben einer Aufgabe landet sie direkt dort.'],
+ [/\b(dunkel|dark|hell|design|farbe|theme|modus)\b.*\b(ändern|wechseln|umstellen|einstellen|wie)\b/,'Das Design stellst du in den <b>Einstellungen</b> unter Darstellung ein: hell, dunkel oder automatisch.'],
+ [/\b(tastenkürzel|shortcut|tastenkombination|strg k|suche tastatur)\b/,'<b>Strg K</b> öffnet die Suche. Mit <b>Strg Z</b> machst du das Letzte rückgängig. Esc schließt Fenster und den Assistenten.'],
+ [/\b(rückgängig|undo|versehentlich|aus versehen)\b.*\b(gelöscht|abgehakt|erledigt|löschen|machen|wie)\b|\bwie mache ich .* rückgängig\b/,'Direkt nach dem Abhaken oder Löschen erscheint unten eine Meldung mit <b>Rückgängig</b>. Auch der Pfeil oben rechts macht den letzten Schritt rückgängig.'],
+ [/\b(erledigte|abgehakte|fertige)\b.*\b(aufgaben|sehen|finden|wo|anzeigen)\b|\bwo (sind|finde ich) (meine )?erledigt/,'Erledigte Aufgaben verschwinden aus der Liste. Im Tab <b>Fortschritt</b> siehst du, was du geschafft hast, mit Statistik und Tagesziel.'],
+ [/\b(fortschritt|statistik|tagesziel|streak|serie)\b.*\b(was|wie|wo)\b|\bwas ist (der )?fortschritt\b/,'Im Tab <b>Fortschritt</b> siehst du erledigte Aufgaben pro Tag, deine Serie und das Tagesziel, das du in den Einstellungen anpassen kannst.'],
+ [/\b(cloud|synchron\w*|mehrere geräte|handy und pc|abgleich\w*|speichern)\b.*\b(wie|was|geht|funktioniert|wo)\b|\bwo werden (meine )?daten gespeichert\b/,'Mit Cloud-Konto werden deine Daten zwischen Geräten abgeglichen. Ohne Konto bleiben sie nur auf diesem Gerät. In den Einstellungen findest du den Punkt Synchronisieren.'],
+ [/\b(kalender|tagesablauf|wochenplan|zeitleiste)\b.*\b(wie|was|wo)\b|\bwo ist der kalender\b/,'Im Tab <b>Kalender</b> siehst du Tag, Woche oder Monat. Im Tagesablauf rechts neben „Heute“ siehst du deine 24 Stunden mit allen Terminen. Mit Plus und Minus zoomst du.'],
+ [/\b(priorität\w*|p1|p2|p3|p4)\b.*\b(was|bedeutet|heißt|unterschied|wie)\b/,'<b>P1</b> = sehr wichtig und dringend, <b>P2</b> = wichtig, <b>P3</b> = normal, <b>P4</b> = niedrig (Standard). Schreib <b>p1</b> in den Aufgabentext oder sag „Setze Steuern auf P1“.'],
+ [/\b(unteraufgabe\w*|teilaufgabe\w*|checkliste)\b.*\b(wie|was|wo)\b|\bwie (füge|mache) ich unteraufgaben\b/,'Öffne die Aufgabe und tippe bei <b>Unteraufgabe</b> auf Hinzufügen. Oder sag mir: <b>„Füge zu Einkaufen Milch, Brot hinzu“</b>.'],
+ [/\b(importieren|exportieren|export|import|sicherung|backup|datensicherung)\b/,'In den Einstellungen kannst du deine Daten exportieren und wieder importieren, das ist deine Sicherung. Mit Cloud-Konto liegen sie zusätzlich online.'],
+ [/\b(passwort|kennwort)\b.*\b(vergessen|ändern|zurücksetzen|wie)\b/,'Das Passwort änderst du in den Einstellungen unter Konto. Wenn du es vergessen hast, kann ich es leider nicht zurücksetzen. Bei einem Cloud-Konto geht das über die Anmeldung.'],
+ [/\b(assistent|chat)\b.*\b(ausschalten|abschalten|verstecken|ausblenden|deaktivier)\w*|\bdich (ausschalten|verstecken)\b/,'In den Einstellungen kannst du den Assistenten ausblenden. Ich bin dann weg, aber du kannst mich jederzeit wieder einschalten.'],
+ /* Elektrotechnik / Automation */
+ [/\bohmsch\w* gesetz\b|\bohm gesetz\b/,'Ohmsches Gesetz: <b>U = R · I</b>. Spannung = Widerstand mal Strom. Gib mir Werte, zum Beispiel „12 V und 4 Ohm“, dann rechne ich Strom und Leistung aus.'],
+ [/\b(elektrische )?leistung\b.*\b(formel|berechnen|wie)\b|\bformel (für )?leistung\b/,'Leistung: <b>P = U · I</b> (auch P = I² · R und P = U² / R). Einheit Watt.'],
+ [/\breihenschaltung\b.*\b(was|formel|erkläre|wie)\b|\bparallelschaltung\b.*\b(was|formel|erkläre|wie)\b/,'Reihe: Strom überall gleich, Spannungen addieren sich, <b>R = R₁ + R₂</b>. Parallel: Spannung überall gleich, Ströme addieren sich, <b>1/R = 1/R₁ + 1/R₂</b>. Mit „2 Widerstände 100 und 220 parallel“ rechne ich es dir aus.'],
+ [/\b(si ?präfix\w*|vorsilben|kilo mega giga|milli mikro nano)\b/,'Vorsätze: Tera 10¹², Giga 10⁹, Mega 10⁶, Kilo 10³, Milli 10⁻³, Mikro 10⁻⁶, Nano 10⁻⁹, Piko 10⁻¹².'],
+ [/\b(logikgatter|logische gatter|und gatter|oder gatter|nand|nor|xor)\b/,'AND: Ausgang 1, wenn alle Eingänge 1. OR: 1, wenn mindestens ein Eingang 1. NOT: kehrt um. NAND/NOR: negiertes AND/OR. XOR: 1, wenn genau ein Eingang 1.'],
+ [/\bwas ist (eine )?sps\b|\bspeicherprogrammierbare\b/,'Eine SPS (Speicherprogrammierbare Steuerung) liest Eingänge (Sensoren), arbeitet ein Programm zyklisch ab und schaltet Ausgänge (Aktoren). Sie ist das Standard-Steuergerät in der Automation.'],
+ [/\b(sensor)\b.*\b(aktor)\b|\bunterschied sensor aktor\b|\bwas ist ein (sensor|aktor)\b/,'<b>Sensoren</b> erfassen etwas (Temperatur, Position, Licht). <b>Aktoren</b> bewirken etwas (Motor, Ventil, Lampe). Die Steuerung verbindet beide.'],
+ [/\bwas ist (ein )?(pid|regler|regelkreis)\b/,'Ein Regler vergleicht Soll- und Istwert und gleicht die Differenz aus. PID heißt: P reagiert auf den Fehler, I auf die Summe der Fehler, D auf die Änderung.'],
+ [/\bwirkungsgrad\b/,'Wirkungsgrad <b>η = P_ab / P_zu</b> (abgegebene durch zugeführte Leistung), immer kleiner als 1 oder 100 %.'],
+ [/\b(drehstrom|dreiphasen)\w*\b|\b400 ?v\b.*\b230 ?v\b/,'Drehstrom hat drei Phasen mit 120° Versatz. Zwischen zwei Phasen liegen 400 V, zwischen Phase und Neutralleiter 230 V (Verhältnis √3).'],
+ [/\bwas ist (eine |ein )?(diode|transistor|kondensator|spule|widerstand|relais|transformator)\b/,null],
+ [/\bwiderstand\w*\b.*\bfarbcode\b|\bfarbcode\b/,'Farbcode: schwarz 0, braun 1, rot 2, orange 3, gelb 4, grün 5, blau 6, violett 7, grau 8, weiß 9. Erste zwei Ringe sind Ziffern, der dritte der Multiplikator, der vierte die Toleranz (gold 5 %, silber 10 %).'],
+ [/\bwas ist (das )?(binär|hexadezimal|dualsystem)\b/,'Binär hat nur 0 und 1 (Basis 2), Hexadezimal 0 bis 9 und A bis F (Basis 16). Beispiel: 1010 binär = 10 dezimal = A hex. Frag „255 in binär“.'],
+ /* Wissen kompakt */
+ [/\bwie viele (planeten)\b|\bplaneten\b.*\b(name|sonnensystem|welche)\b/,'Das Sonnensystem hat 8 Planeten: Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus, Neptun.'],
+ [/\bgrößter planet\b|\bwelcher planet ist (der )?größte\b/,'Jupiter ist der größte Planet im Sonnensystem.'],
+ [/\bwie weit ist (der )?mond\b|\bentfernung (zum )?mond\b/,'Der Mond ist im Mittel etwa 384 400 km von der Erde entfernt.'],
+ [/\bwie weit ist (die )?sonne\b|\bentfernung (zur )?sonne\b/,'Die Sonne ist rund 150 Millionen km entfernt. Ihr Licht braucht etwa 8,3 Minuten bis zur Erde.'],
+ [/\blichtgeschwindigkeit\b|\bwie schnell ist (das )?licht\b/,'Licht legt im Vakuum rund <b>299 792 km pro Sekunde</b> zurück (≈ 300 000 km/s).'],
+ [/\bschallgeschwindigkeit\b|\bwie schnell ist (der )?schall\b/,'Schall ist in Luft bei 20 °C etwa <b>343 m/s</b> schnell, das sind rund 1235 km/h.'],
+ [/\bhöchster berg\b.*\b(welt|erde)\b|\bhöhe (vom |des )?mount everest\b|\bwie hoch ist (der )?(mount )?everest\b|\bwie hoch ist der höchste berg\b/,'Der Mount Everest ist mit rund 8849 m der höchste Berg der Erde.'],
+ [/\bhöchster berg\b.*\bschweiz\b/,'Die Dufourspitze im Monte-Rosa-Massiv ist mit 4634 m der höchste Berg der Schweiz. Der höchste Berg, der ganz in der Schweiz liegt, ist der Dom (4545 m).'],
+ [/\blängster fluss\b/,'Der Nil (ca. 6650 km) und der Amazonas gelten als die längsten Flüsse. In Europa ist die Wolga am längsten, in Deutschland und der Schweiz der Rhein.'],
+ [/\bgrößter ozean\b|\bgrößte ozean\b/,'Der Pazifik ist der größte Ozean.'],
+ [/\bwie viele kontinente\b|\bkontinente\b/,'Es gibt 7 Kontinente: Afrika, Antarktika, Asien, Australien/Ozeanien, Europa, Nordamerika, Südamerika.'],
+ [/\bwie viele (einwohner|menschen)\b.*\b(schweiz|erde|welt|deutschland)\b/,'Die Schweiz hat knapp 9 Millionen Einwohner, Deutschland etwa 84 Millionen, die Erde rund 8 Milliarden.'],
+ [/\bwie viele kantone\b|\bkantone (der )?schweiz\b/,'Die Schweiz hat 26 Kantone. Frag mich nach einem Hauptort, zum Beispiel „Hauptort von Graubünden“.'],
+ [/\bwie viele landessprachen\b|\blandessprachen\b/,'Die Schweiz hat vier Landessprachen: Deutsch, Französisch, Italienisch und Rätoromanisch.'],
+ [/\bbundesfeier\b|\bnationalfeiertag\b.*\bschweiz\b/,'Der Schweizer Nationalfeiertag ist am 1. August.'],
+ [/\bwährung\b.*\bschweiz\b|\bschweizer franken\b/,'In der Schweiz zahlt man mit dem Schweizer Franken (CHF), geteilt in 100 Rappen.'],
+ [/\bwie viele tage hat (ein )?(jahr|monat)\b|\bwie viele wochen hat (ein )?jahr\b/,'Ein Jahr hat 365 Tage (Schaltjahr 366) und 52 Wochen plus 1 Tag. Die Monate haben 28 bis 31 Tage.'],
+ [/\bwie viele sekunden hat (ein )?tag\b/,'Ein Tag hat 86 400 Sekunden.'],
+ [/\bwie viele (zähne|knochen)\b/,'Erwachsene haben 32 Zähne und etwa 206 Knochen.'],
+ [/\bsiedepunkt\b.*\bwasser\b|\bwasser\b.*\b(siedet|kocht)\b/,'Wasser siedet bei Normaldruck bei 100 °C und gefriert bei 0 °C.'],
+ [/\bwas ist photosynthese\b|\bphotosynthese\b/,'Pflanzen wandeln mit Licht aus Kohlendioxid und Wasser Zucker und Sauerstoff um: 6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂.'],
+ [/\bwas ist (die )?schwerkraft\b|\bgravitation\b|\berdbeschleunigung\b/,'Die Erdbeschleunigung beträgt etwa <b>9,81 m/s²</b>. Massen ziehen sich gegenseitig an, Gravitation hält Planeten auf ihren Bahnen.'],
+ [/\bwas ist (ein )?atom\b/,'Ein Atom besteht aus einem Kern (Protonen, Neutronen) und einer Hülle aus Elektronen. Die Protonenzahl bestimmt das Element.'],
+ [/\bchemisches zeichen\b|\bsymbol (von|für)\b.*\b(gold|silber|eisen|kupfer|sauerstoff|wasserstoff|kohlenstoff|stickstoff|natrium)\b/,'Gold Au, Silber Ag, Eisen Fe, Kupfer Cu, Sauerstoff O, Wasserstoff H, Kohlenstoff C, Stickstoff N, Natrium Na, Aluminium Al.'],
+ [/\bwer hat (das )?(telefon|glühbirne|dynamit|relativität)\w*\b/,'Die Glühlampe wurde im 19. Jahrhundert unter anderem von Edison und Swan zur Marktreife gebracht, das Telefon geht auf Bell (und Reis) zurück, die Relativitätstheorie auf Einstein.'],
+ [/\bwann (war|begann|endete) (der )?(zweite weltkrieg|zweiter weltkrieg)\b/,'Der Zweite Weltkrieg dauerte von 1939 bis 1945.'],
+ [/\bwann (war|begann|endete) (der )?(erste weltkrieg|erster weltkrieg)\b/,'Der Erste Weltkrieg dauerte von 1914 bis 1918.'],
+ [/\bwann (fiel|war) (die )?berliner mauer\b|\bmauerfall\b/,'Die Berliner Mauer fiel am 9. November 1989.'],
+ [/\bwann (wurde|ist) die schweiz gegründet\b|\bgründung der schweiz\b/,'Als Gründungsdatum gilt der Rütlischwur von 1291. Der moderne Bundesstaat besteht seit 1848.'],
+ [/\bwer ist (der )?(bundespräsident|bundespräsidentin)\b/,'Das Amt wechselt jedes Jahr zwischen den sieben Bundesräten. Wer es gerade ist, kann ich nicht sicher sagen, schau bitte bei admin.ch nach.'],
+ [/\bwas bedeutet (efz|eba|bbt|ict)\b|\bwas ist (ein )?efz\b/,'EFZ ist das Eidgenössische Fähigkeitszeugnis, der Abschluss einer vierjährigen oder dreijährigen Berufslehre in der Schweiz.'],
+ [/\bwie viele (minuten|stunden) hat\b/,null],
+];
+function kbRiddle(){const R=[['Was hat Städte, aber keine Häuser, Berge, aber keine Bäume und Wasser, aber keine Fische?','Eine Landkarte.'],['Je mehr man davon nimmt, desto mehr lässt man zurück. Was ist es?','Schritte.'],['Was wird nasser, je mehr es trocknet?','Ein Handtuch.'],['Ich habe Tasten, aber keine Schlösser, Platz, aber keinen Raum. Du kannst eintreten, aber nicht hinaus. Was bin ich?','Eine Tastatur.'],['Was kann man brechen, ohne es zu berühren?','Ein Versprechen.'],['Was hat einen Hals, aber keinen Kopf?','Eine Flasche.']];return rpick(R)}
+function kbAnswer(q,raw){
+  let c=kbCalc(q,raw);if(c)return {h:c,a:'think'};
+  let m;
+  if(m=q.match(/hauptstadt\s+(?:von|vom|der|des|von der)?\s*([a-zäöüß\- ]+?)$/)||q.match(/^(?:wie heißt )?(?:die )?([a-zäöüß\- ]+?)\s+hauptstadt$/)||q.match(/(?:was|welche) ist (?:die )?hauptstadt (?:von |vom |der |des )?([a-zäöüß\- ]+)/)){const k=m[1].trim().replace(/^(die|der|das|den)\s/,'');if(KBCAP[k])return {h:`Die Hauptstadt von ${esc(k[0].toUpperCase()+k.slice(1))} ist <b>${esc(KBCAP[k])}</b>.`,a:'explain'};}
+  if(m=q.match(/(?:hauptort|hauptstadt|kantonshauptort)\s+(?:von|vom|des kantons|vom kanton|kanton)?\s*([a-zäöüß\-\. ]+?)$/)){const k=m[1].trim();if(KBKT[k])return {h:`Der Hauptort des Kantons ${esc(k[0].toUpperCase()+k.slice(1))} ist <b>${esc(KBKT[k])}</b>.`,a:'explain'}}
+  /* Übersetzen */
+  if(m=q.match(/(?:wie (?:sagt|heißt) man|übersetze?|was heißt|was bedeutet)\s+[„"']?(.+?)[„"']?\s+(?:auf|in|im)\s+(englisch|französisch|spanisch|italienisch)$/)){const w=m[1].trim(),L=m[2],T={englisch:KBEN,französisch:KBFR,spanisch:KBES,italienisch:KBIT}[L],r=T[w];if(r)return {h:`„${esc(w)}“ heißt auf ${L[0].toUpperCase()+L.slice(1)}: <b>${esc(r)}</b>.`,a:'explain'};return {h:`Dieses Wort habe ich in meinem kleinen Wörterbuch nicht. Frag mich nach Alltagswörtern wie „Wasser“ oder „Danke“.`,a:'sorry'}}
+  if(m=q.match(/^(?:was|wie) (?:heißt|bedeutet|sagt man)\s+(.+?)\s+(?:auf deutsch|in deutsch)$/)){const w=m[1].trim(),e=Object.entries(KBEN).find(([k,v])=>v===w);if(e)return {h:`„${esc(w)}“ heißt auf Deutsch: <b>${esc(e[0])}</b>.`,a:'explain'}}
+  if(/\brätsel\b|knobelaufgabe/.test(q)){const r=kbRiddle();BCH.riddle=r[1];return {h:`${esc(r[0])}<div class="bcs">Sag „Lösung“, wenn du es wissen willst.</div>`,a:'think'}}
+  if(/^(lösung|auflösung|ich gebe auf|keine ahnung|verrat)\b/.test(q)&&BCH.riddle){const a=BCH.riddle;BCH.riddle=null;return {h:`Die Lösung: <b>${esc(a)}</b>`,a:'done'}}
+  if(m=q.match(/was ist (?:ein|eine|der|die|das)?\s*(diode|transistor|kondensator|spule|widerstand|relais|transformator)\b/)){const T={diode:'Eine Diode lässt Strom nur in eine Richtung durch (Durchlassrichtung). Sie wird zum Gleichrichten und Schützen benutzt.',transistor:'Ein Transistor schaltet oder verstärkt Signale. Mit einem kleinen Steuerstrom oder einer kleinen Steuerspannung steuert er einen großen Strom.',kondensator:'Ein Kondensator speichert elektrische Ladung. Kapazität C = Q / U, Einheit Farad (F). Er glättet Spannungen und blockiert Gleichstrom.',spule:'Eine Spule speichert Energie im Magnetfeld. Induktivität in Henry (H). Sie bremst Stromänderungen.',widerstand:'Ein Widerstand begrenzt den Strom. R = U / I, Einheit Ohm (Ω). Er wandelt elektrische Energie in Wärme um.',relais:'Ein Relais ist ein elektrisch gesteuerter Schalter: Ein kleiner Steuerstrom schaltet über einen Magneten einen Lastkontakt.',transformator:'Ein Transformator wandelt Wechselspannungen um. Es gilt U₁/U₂ = N₁/N₂. Er funktioniert nur mit Wechselstrom.'};return {h:T[m[1]],a:'explain'}}
+  for(const [re,ans] of KB){if(ans&&re.test(q)){return {h:ans,a:'explain'}}}
+  return null;
+}
+/* Absicht erkennen, auch bei ungewohnten Sätzen (nur lesende Funktionen) */
+const KI=[
+ ['Plane meinen Tag',['plan','planen','plane','einteilen','einteilung','ordnung','struktur','strukturieren','organisieren','sortieren','sortiere','tagesplan','ablauf','tagesablauf','durchplanen','zeitplan','agenda machen']],
+ ['Was steht heute an?',['heute','anstehen','ansteht','steht','vor','los','geplant','termine','aufgaben','offen','habe','muss','machen','todo','liste','agenda','programm']],
+ ['Was ist überfällig?',['überfällig','verpasst','vergessen','versäumt','rückstand','liegengeblieben','nachholen','aufgeholt']],
+ ['Was soll ich zuerst machen?',['zuerst','anfangen','beginnen','anfang','empfehlung','empfiehlst','vorschlag','tipp','wichtigste','wichtig','priorität','sinnvoll','starten','womit']],
+ ['Diese Woche',['woche','wochenübersicht','kommende','nächsten','tage','überblick','wochenplan']],
+ ['Wann habe ich Zeit?',['zeit','frei','lücke','lücken','luft','freie','verfügbar','passt','slot','zeitfenster']],
+ ['Nächster Termin',['nächste','nächster','nächstes','als nächstes','danach','kommt','folgt','demnächst']],
+ ['Hilfe',['hilfe','hilf','befehle','funktionen','kannst','können','möglichkeiten','anleitung']],
+];
+function kbIntent(q){
+  const W=q.replace(/[^a-zäöüß ]/g,' ').split(' ').filter(w=>w.length>2).map(w=>fzW(w));let best=null,bs=0;
+  for(const [cmd,keys] of KI){let s=0;const used=new Set();for(const w of W)for(const k of keys){if(used.has(k))continue;if(w===k||(w.length>5&&k.length>5&&dl(w,k)<=1)){s+=k.length>5?2:1;used.add(k);break}}if(s>bs){bs=s;best=cmd}}
+  return bs>=2?best:null;
+}
+
 /* ---------- Assistent: Gespräch (Regeln, Gedächtnis, Wissen per Wikipedia) ---------- */
 const CTX={last:null,list:[],day:null,timer:null,name:''};
 const dot=s=>/[.!?]$/.test(s)?s:s+'.';
@@ -4895,9 +5087,10 @@ function setTimerChat(min,label){
   clearTimeout(CTX.timer);const end=Date.now()+min*60000;CTX.timerEnd=end;
   CTX.timer=setTimeout(()=>{CTX.timerEnd=0;botReply(`<b>Zeit ist um!</b> ${esc(label||fmtDur(min))} sind vorbei. Zeit für eine kurze Pause oder die nächste Aufgabe.`,'','notify');try{toast('Timer abgelaufen')}catch(e){}},min*60000);
 }
-const VOC='erstellen erstelle erstell anlegen anlege hinzufügen hinzufüge eintragen eintrag notieren notiere termin termine aufgabe aufgaben todo erinnerung erinnere erinnern planen plane plan tagesplan wochenplan heute morgen übermorgen überfällig verschiebe verschieben schiebe löschen lösche entferne abhaken hake erledigt geschafft woche wochenübersicht priorität projekt projekte suche suchen finde hilfe danke hallo witz zitat timer pomodoro uhrzeit datum würfel münze vorschlag zuerst nächster nächste kannst brauche möchte möchtest machen mache einen eine neue neuen bitte kalender zeit frei fokus offen wichtig dringend füge fügen ergänze ergänzen hinzu dazu unteraufgabe teilaufgabe meeting treffen besprechung verabredung packe schreibe trage zeige zeig gehört unter hänge'.split(' ');
+const VOC='erstellen erstelle erstell anlegen anlege hinzufügen hinzufüge eintragen eintrag notieren notiere termin termine aufgabe aufgaben todo erinnerung erinnere erinnern planen plane plan tagesplan wochenplan heute morgen übermorgen überfällig verschiebe verschieben schiebe löschen lösche entferne abhaken hake erledigt geschafft woche wochenübersicht priorität projekt projekte suche suchen finde hilfe danke hallo witz zitat timer pomodoro uhrzeit datum würfel münze vorschlag zuerst nächster nächste kannst brauche möchte möchtest machen mache einen eine neue neuen bitte kalender zeit frei fokus offen wichtig dringend füge fügen ergänze ergänzen hinzu dazuaufgabe teilaufgabe meeting besprechung verabredung'.split(' ');
 function dl(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];}for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
-function fzW(w){if(w.length<4||VOC.includes(w)||/\d/.test(w))return w;const th=w.length<7?1:2;let best=null,bd=9;for(const v of VOC){if(Math.abs(v.length-w.length)>th)continue;const d=dl(w,v);if(d<bd){bd=d;best=v}}return best&&bd<=th?best:w}
+const COMMON=new Set('tage tag tagen meine meinen meiner meines mein dein deine eine einen einem einer ihre ihren sein seine mich dich sich mir dir ihm ihn uns euch wann wird werde wurde habe haben hast hatte sind bist war waren kann kannst soll sollst will willst muss musst mach machst dann denn dass aber oder noch auch schon sehr nur mal ganz gern gerne alle alles viel viele mehr weniger nach vor bei mit ohne für gegen über unter zwischen durch hier dort jetzt immer nie bitte danke ja nein gut schlecht neu neue alt alte groß klein heute morgen gestern woche wochen monat jahr jahre zeit uhr stunde stunden minuten wetter wasser licht schnell hoch tief lang kurz zahl zahlen wort worte name namen frau mann kind kinder haus tisch buch'.split(' '));
+function fzW(w){if(w.length<4||VOC.includes(w)||COMMON.has(w)||/\d/.test(w))return w;const th=w.length<7?1:2;let best=null,bd=9;for(const v of VOC){if(Math.abs(v.length-w.length)>th)continue;if(w.length===4&&v.length<5)continue;if(v.length<4)continue;const d=dl(w,v);if(d<bd){bd=d;best=v}}return best&&bd<=th?best:w}
 function fz(q){return q.split(' ').map(fzW).join(' ')}
 function fzRaw(r){return r.split(/\s+/).map(w=>{const l=w.toLowerCase().replace(/[.,!?;:]+$/,'');const f=fzW(l);return f!==l?f:w}).join(' ')}
 const LRN=()=>data.settings.botLearn||(data.settings.botLearn={});
@@ -4916,6 +5109,7 @@ function dlgFin(D){BCH.dlg=null;return chatRespond(NEWP(D)+D.title+' '+D.when+' 
 function dlgStep(raw,q){
   const D=BCH.dlg;
   if(D.type==='sub'){const t=data.tasks.find(z=>z.id===D.target);
+    if(t&&/^(nein|nee|nö)\s+\S/.test(q)&&q.split(' ').length>2){BCH.dlg=null;return chatRespond(raw.replace(/^\s*(nein|nee|nö)[,\s]+/i,''),1)}
     if(!t||/^(nein|nee|nö|nichts|fertig|passt|danke|ok|okay|das wars|reicht|stopp|abbrechen|keine)\b/.test(q)){BCH.dlg=null;return botReply(rpick(['Alles klar, so bleibt es.','Okay, fertig.']),'','ok')}
     if(/^(ja|jap|jo|gerne|klar|bitte)\b/.test(q)&&q.split(' ').length<3){D.step='sub0';return dlgAsk()}
     const p=addSubs(t,raw);if(!p.length)return botReply('Das habe ich nicht verstanden. Schreib die Aufgaben mit Komma getrennt.','','confused');
@@ -4979,7 +5173,7 @@ function chatRespond(raw,inner){
   if(/\b(was kannst du|hilfe|hilf mir|befehle|funktionen|was geht)\b/.test(q)&&!/(bei|mit|dabei)/.test(q))return say('Das kann ich:<ul><li><b>Planen:</b> „Plane meinen Tag“, „Plane morgen“, „Plane die Woche“</li><li><b>Übersicht:</b> „Was steht heute an?“, „Diese Woche“, „Nächster Termin“, „Wann habe ich Zeit?“</li><li><b>Aufgaben:</b> „Neue Aufgabe: Zahnarzt morgen 9 Uhr P2“, „Hake Einkaufen ab“, „Verschiebe Wäsche auf Freitag“, „Setze Steuern auf P1“, „Lösche Putzen“</li><li><b>Finden:</b> „Suche Zahnarzt“, „Projekte“, „Wie viele Aufgaben sind offen?“</li><li><b>Fokus:</b> „Timer 25 Minuten“, „Pomodoro“</li><li><b>Alltag:</b> Uhrzeit, Datum, Rechnen („17 mal 23“, „15% von 80“), Würfel, Münze, Witze, Zitate</li><li><b>Wissen:</b> „Was ist Photosynthese?“ (aus Wikipedia, wenn Internet da ist)</li><li><b>Stimmung:</b> „Ich bin gestresst“, „Mir ist langweilig“</li></ul>','explain');
   /* Zeit & Datum */
   if(/wie spät|wieviel uhr|wie viel uhr|uhrzeit|wie viel zeit ist es/.test(q)){const t=new Date();return say(`Es ist ${pad2(t.getHours())}:${pad2(t.getMinutes())} Uhr.`,'talk')}
-  if(/welcher tag|welches datum|den wievielten|welchen tag haben wir|datum heute|wochentag|welcher wochentag|der wievielte/.test(q)&&!/morgen|übermorgen/.test(q)){const d=fromIso(today());return say(`Heute ist ${WD[d.getDay()]}, der ${d.getDate()}. ${MON[d.getMonth()]} ${d.getFullYear()}.`,'talk')}
+  if(/welcher tag|welches datum|den wievielten|welchen tag haben wir|datum heute|wochentag|welcher wochentag|der wievielte/.test(q)&&!/morgen|übermorgen/.test(q)&&!/\d{1,2}\.\s?\d{1,2}\./.test(raw)){const d=fromIso(today());return say(`Heute ist ${WD[d.getDay()]}, der ${d.getDate()}. ${MON[d.getMonth()]} ${d.getFullYear()}.`,'talk')}
   if(/welche (kalender)?woche|kalenderwoche|\bkw\b/.test(q)){const d=fromIso(today()),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return say(`Wir sind in Kalenderwoche ${Math.ceil(((t-y0)/864e5+1)/7)}.`,'talk')}
   if(m=q.match(/wie viele tage (?:noch )?(?:bis|sind es bis)\s+(?:zum |zu |zur )?(.+)/)){const dd=parse('x '+m[1]);if(dd&&dd.due){const n=Math.round((fromIso(dd.due)-fromIso(today()))/864e5);return say(`Bis ${dot(esc(dayName(dd.due))+' sind es '+n+' Tag'+(n===1?'':'e'))}`,'talk')}}
   /* Rechnen, Zufall */
@@ -4988,6 +5182,8 @@ function chatRespond(raw,inner){
   if(/münze|kopf oder zahl/.test(q))return say(`Die Münze zeigt: <b>${Math.random()<.5?'Kopf':'Zahl'}</b>.`,'talk');
   if(m=q.match(/zufallszahl.*?(\d+)\D+(\d+)/)){const a=+m[1],b=+m[2],lo=Math.min(a,b),hi=Math.max(a,b);return say(`Meine Zahl: <b>${lo+Math.floor(Math.random()*(hi-lo+1))}</b>.`,'talk')}
   if(m=q.match(/(?:entscheide|wähle|such aus|was (?:soll|sollte) ich (?:nehmen|wählen)|oder)[: ]+(.+?)\s+oder\s+(.+)$/)||q.match(/^(.+?)\s+oder\s+(.+?)\??$/)){if(m[1].split(' ').length<6&&m[2].split(' ').length<6&&!/aufgabe|termin/.test(q)){return say(`Ich nehme: <b>${esc(rpick([m[1],m[2]]).replace(/^(entscheide|wähle)\s*/,''))}</b>.`,'idea')}}
+  /* Wissensdatenbank */
+  {const kb=kbAnswer(q,raw);if(kb)return say(kb.h,kb.a)}
   /* Timer, Fokus */
   if(/pomodoro|fokus|konzentrier|timer|stoppuhr|erinner.*in \d+|in \d+ minuten/.test(q)&&!/neue aufgabe/.test(q)){
     if(/stopp|abbrech|lösch|aus\b|beenden/.test(q)){clearTimeout(CTX.timer);CTX.timerEnd=0;return say('Timer gestoppt.','ok')}
@@ -5006,6 +5202,19 @@ function chatRespond(raw,inner){
   if(/langweilig|langeweile/.test(q))return say(rpick(['Dann nutz die Zeit: Sag „Plane meinen Tag“ oder lass dir einen Witz erzählen.','Kennst du das? Ich habe auch Langeweile. Wie wäre ein Fun Fact? Sag „Fun Fact“.',`Zeit für etwas Neues! ${(()=>{const s=open().filter(x=>!isWeek(x))[0];return s?'Wie wäre <b>'+esc(s.title)+'</b>?':'Leg doch eine neue Aufgabe an oder plan etwas Schönes.'})()}`]),'idea');
   if(/traurig|deprimiert|einsam|schlecht drauf|schlechte laune|frustriert|ärger/.test(q))return say('Das tut mir leid. Ich bin da, wenn du reden magst. Vielleicht hilft eine kleine Pause oder ein Spaziergang. Und wenn du etwas abhaken willst, helfe ich gern.','sorry');
   if(/gut drauf|motiviert|bin glücklich|freu mich|geschafft|alles erledigt|bin fertig/.test(q))return say(rpick(['Stark! Das freut mich. Weiter so!','Super, das ist die richtige Stimmung. Wollen wir noch etwas einplanen?']),'done');
+  /* Status: hast du den Termin eingetragen? */
+  if(/\b(hast du|ist|wurde|steht|hab ich|habe ich)\b.*\b(eingetragen|eintragen|angelegt|anlegen|gespeichert|erstellt|erstellen|notiert|notieren|drin|vorhanden|gemerkt)\b/.test(q)&&!/hake|lösche|kannst|könntest|bitte|\bsoll\b|\bwill\b|möchte/.test(q)){
+    const t=CTX.created&&data.tasks.find(z=>z.id===CTX.created.id);
+    if(t)return say(`Ja, <b>${esc(t.title)}</b> ist ${t.type==='termin'?'als Termin':'als Aufgabe'} eingetragen${t.due?' ('+esc(dayName(t.due))+(t.time?', '+t.time+' Uhr':'')+')':''}.`,'done');
+    const rec=data.tasks.filter(z=>z.created===today()).slice(-1)[0];
+    return say(rec?`Zuletzt eingetragen habe ich <b>${esc(rec.title)}</b>${rec.due?' ('+esc(dayName(rec.due))+')':''}. Sag mir, wenn etwas fehlt.`:'In diesem Gespräch habe ich noch nichts eingetragen. Sag zum Beispiel „Neuer Termin: Zahnarzt Freitag 15 Uhr“.','curious')}
+  /* Löschen: den alten / den doppelten */
+  if(/\b(den|die|das)\s+(alten?|alte|ersten?|vorherigen?|doppelten?|falschen?|anderen?)\b.*\b(lösch|entfern|weg|streich)|\b(lösch|entfern|streich)\w*\s+(den|die|das)\s+(alten?|ersten?|vorherigen?|doppelten?|falschen?|anderen?)\b/.test(q)){
+    const cr=CTX.created,sim=cr?data.tasks.filter(z=>z.id!==cr.id&&cnorm(z.title)===cnorm(cr.title)):[];
+    const cand=sim.length?sim:(CTX.list&&CTX.list.length>1?CTX.list.slice(0,1):[]);
+    if(cand.length===1){const t=cand[0];BCH.pending={run:()=>{const i=data.tasks.findIndex(z=>z.id===t.id);if(i>=0){data.tasks.splice(i,1);commit()}say(`Gelöscht: <b>${esc(t.title)}</b>${t.due?' ('+esc(dayName(t.due))+')':''}.`,'ok')}};return say(`Meinst du <b>${esc(t.title)}</b>${t.due?' vom '+esc(dayName(t.due)):''}${t.time?' um '+t.time+' Uhr':''}? Soll ich ihn löschen?`,'curious')}
+    if(cand.length>1)return say('Welchen davon soll ich löschen?'+showList(cand.slice(0,6)),'curious');
+    return say('Welchen meinst du? Sag mir den Namen, zum Beispiel „Lösche Zahnarzt“.','curious')}
   /* Unteraufgaben zu Terminen/Aufgaben */
   {const rf=fzRaw(raw),V='(?:füge|fügen|ergänze|ergänzen|trage|tragen|schreibe|schreiben|packe|hänge|setze|lege)';
     let key=null,txt='',m2;
@@ -5039,7 +5248,7 @@ function chatRespond(raw,inner){
   if(m){const r=parse(m[1].replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00').replace(/\b(\d{1,2})\.(\d{2})\s*uhr\b/gi,'$1:$2'));const isT=/^\s*neue[rn]?\s+(?:termin|meeting)/i.test(raw);if(!r.title)return say(isT?'Wie soll der Termin heißen?':'Wie soll die Aufgabe heißen?','curious');
     const p=data.projects.find(p=>p.id===r.project),pd=CTX.pendDur;CTX.pendDur=0;
     const task=Object.assign({id:uid(),title:r.title,type:isT?'termin':'todo',note:'',done:false,due:r.due||(r.time||isT?today():null),time:r.time||'',dur:isT?(pd||r.dur||60):(r.dur||30),rems:[],fired:[],prio:r.prio||4,project:r.project||'inbox',repeat:r.repeat||'',sub:[],created:today(),by:SESS&&SESS.uid||null,byn:SESS&&SESS.name||null});
-    data.tasks.push(task);commit();CTX.list=[task];
+    data.tasks.push(task);commit();CTX.list=[task];CTX.created=task;
     const w=[task.due?dayName(task.due):'',task.time?task.time+' Uhr':'',task.prio<4?'P'+task.prio:'',p?'#'+p.name:''].filter(Boolean).join(', ');
     if(isT){BCH.dlg={type:'sub',target:task.id,step:'sub'};return say(`Termin angelegt: <b>${esc(task.title)}</b>${w?' ('+esc(w)+(task.time?', '+fmtDur(task.dur):'')+')':''}.<br>Möchtest du <b>Aufgaben</b> dazu eintragen? Schreib sie mit Komma getrennt oder sag <i>nein</i>.`,'done')}
     return say(`Aufgabe angelegt: <b>${esc(task.title)}</b>${w?' ('+esc(w)+')':''}. ${rpick(['Soll ich noch etwas eintragen?','Das habe ich dir notiert.','Erledigt!'])}`,'done')}
@@ -5057,14 +5266,14 @@ function chatRespond(raw,inner){
     if(c.length>1)return say('Welche meinst du?'+showList(c.slice(0,6)),'curious');
     return say('Diese Aufgabe finde ich nicht.','sorry')}
   /* Verschieben */
-  m=/\bp[1-4]\b|prio/.test(q)?null:q.match(/^(?:verschiebe?|schiebe?|leg(?:e)?|setze?|mach(?:e)?)\s+(.+?)\s+(?:auf|nach|zu|bis|in)\s+(.+)$/);
+  m=/\bp[1-4]\b|prio/.test(q)?null:q.match(/^(?:verschiebe?|schiebe?|leg(?:e)?)\s+(.+?)\s+(?:auf|nach|zu|bis|in)\s+(.+)$/);
   if(!m)m=q.match(/^(?:verschiebe?|schiebe?)\s+(.+?)\s+(morgen|übermorgen|heute|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag.*)$/);
   if(m){
     const c=findTasks(m[1]),r=parse('x '+m[2].replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00'));
     if(!r.due&&!r.time)return say('Auf wann soll ich es legen? Zum Beispiel „auf morgen“ oder „auf Freitag 14 Uhr“.','curious');
     if(c.length===1){const t=data.tasks.find(z=>z.id===c[0].id);if(r.due)t.due=r.due;if(r.time)t.time=r.time;commit();return say(`Verschoben: <b>${esc(t.title)}</b> auf ${dot((r.due?dayName(r.due):dayName(t.due||today()))+(r.time?' um '+r.time+' Uhr':''))}`,'done')}
     if(c.length>1)return say('Welche meinst du?'+showList(c.slice(0,6)),'curious');
-    return say('Diese Aufgabe finde ich nicht.','sorry')}
+    if(/^(verschieb|schieb)/.test(q))return say('Diese Aufgabe finde ich nicht.','sorry')}
   /* Priorität */
   if(m=q.match(/^(?:setze?|ändere?|mach(?:e)?|stelle?)\s+(?:die priorität (?:von |der )?)?(.+?)\s+(?:auf|zu)\s+(?:priorität |prio )?(p?[1-4]|hoch|niedrig|dringend|wichtig|normal)$/)){
     const pr={hoch:1,dringend:1,wichtig:2,normal:3,niedrig:4}[m[2]]||+m[2].replace('p',''),c=findTasks(m[1]);
@@ -5078,7 +5287,7 @@ function chatRespond(raw,inner){
     if(c.length)return say(showList(c,`Gefunden (${c.length}):`),'search');
     if(!/^(habe ich|gibt es)/.test(q))return say(`Zu „${esc(key)}“ finde ich keine Aufgabe.`,'sorry')}
   /* Projekte */
-  if(/\bprojekte?\b/.test(q)){
+  if(/\bprojekte?\b/.test(q)&&!/\b(wie|teile|teilen|erstell\w*|anleg\w*|neues|neu)\b/.test(q)){
     const pm=data.projects.find(p=>q.includes(cnorm(p.name)));
     if(pm){const c=open().filter(x=>x.project===pm.id);return say(c.length?showList(c,`<b>${esc(pm.name)}</b> (${c.length} offen):`):`In <b>${esc(pm.name)}</b> ist nichts offen.`,'explain')}
     const rows=data.projects.map(p=>`<li>${esc(p.name)}: ${open().filter(x=>x.project===p.id).length} offen</li>`).join('');
@@ -5143,6 +5352,7 @@ function chatRespond(raw,inner){
   m=raw.match(/^\s*(?:was|wer)\s+(?:ist|sind|war|waren|bedeutet|heißt|macht)\s+(?:(?:ein|eine|einen|der|die|das|dem|den)\s+)?(.+?)\s*\??$/i)||raw.match(/^\s*(?:erkl[aä]re?(?:\s+mir)?|erz[aä]hl(?:e)?\s+(?:mir\s+)?(?:was\s+)?(?:über|von)|was\s+weißt\s+du\s+über|infos?\s+(?:über|zu)|definiere?|schlag\s+(?:nach|mal nach)|wikipedia)\s+(?:(?:ein|eine|einen|der|die|das|dem|den)\s+)?(.+?)\s*\??$/i)||raw.match(/^\s*(?:wo\s+(?:liegt|ist)|wann\s+(?:war|wurde|ist)|wie\s+(?:hoch|groß|alt|lang|weit)\s+(?:ist|sind|war))\s+(.+?)\s*\??$/i);
   if(m&&m[1]&&m[1].split(' ').length<=6)return wikiReply(m[1]);
   if(/^(?:warum|wieso|weshalb|wie|wo|wann|welche[rsmn]?|wofür|woher|wohin|was|wer)\b/.test(q)&&q.split(' ').length>=3)return wikiReply(raw.replace(/\?+$/,''));
+  {const ki=kbIntent(q);if(ki&&!inner)return chatRespond(ki,1)}
   CTX.fell=true;if(!inner){BCH.learn=raw;return say(rpick(['Das habe ich noch nicht verstanden. ','Hm, da komme ich nicht mit. '])+'Was meinst du damit? Schreib mir den Befehl dazu, zum Beispiel <b>„Plane meinen Tag“</b> oder <b>„Neue Aufgabe: …“</b>, dann merke ich mir das für nächstes Mal. Oder sag <b>nichts</b>, dann vergesse ich es.','curious')}
   return say(rpick(['Das habe ich nicht verstanden. ','Hm, da komme ich nicht mit. ','Da bin ich überfragt. '])+'Versuch es zum Beispiel mit <b>„Plane meinen Tag“</b>, <b>„Neue Aufgabe: Wäsche waschen morgen P3“</b> oder frag mich etwas wie <b>„Was ist ein Schwarzes Loch?“</b>. <b>Hilfe</b> zeigt alles, was ich kann.','confused');
 }
