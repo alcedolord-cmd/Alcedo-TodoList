@@ -4801,7 +4801,7 @@ function botSound(){}
 const pad2=n=>String(n).padStart(2,'0');
 const fmtT=t=>(t.time?t.time+' ':'')+t.title+(t.prio<4&&!isWeek(t)?' (P'+t.prio+')':'');
 const dayName=d=>d===today()?'heute':d===addDays(today(),1)?'morgen':WD[fromIso(d).getDay()]+' '+fromIso(d).getDate()+'.'+(fromIso(d).getMonth()+1)+'.';
-function chatDay(q){return /übermorgen/.test(q)?addDays(today(),2):/\bmorgen\b/.test(q)&&!/guten morgen/.test(q)?addDays(today(),1):today()}
+function chatDay(q){if(!/übermorgen|\bmorgen\b|\bheute\b/.test(q)){try{const r=parse('x '+q.replace(/\b(am|für|an|den|dem)\b/g,' '));if(r&&r.due&&r.due>=today())return r.due}catch(e){}}return /übermorgen/.test(q)?addDays(today(),2):/\bmorgen\b/.test(q)&&!/guten morgen/.test(q)?addDays(today(),1):today()}
 function dayItems(D){return on(D).filter(x=>!x.done)}
 function overdueItems(){const t=today();return open().filter(x=>x.due&&x.due<t&&!isWeek(x))}
 /* Tagesplan: legt Aufgaben ohne Uhrzeit in freie Lücken, nach Priorität */
@@ -4854,7 +4854,8 @@ function findTasks(key){
   c=L.filter(x=>cnorm(x.title).includes(key)||(key.length>3&&key.includes(cnorm(x.title))));if(c.length)return c;
   const w=key.split(' ').filter(x=>x.length>2);if(!w.length)return [];
   c=L.filter(x=>w.every(z=>cnorm(x.title).includes(z)));if(c.length)return c;
-  return L.filter(x=>w.some(z=>z.length>4&&cnorm(x.title).includes(z.slice(0,Math.max(4,z.length-2)))));
+  c=L.filter(x=>w.some(z=>z.length>4&&cnorm(x.title).includes(z.slice(0,Math.max(4,z.length-2)))));if(c.length)return c;
+  return L.filter(x=>w.every(z=>cnorm(x.title).split(' ').some(tw=>tw===z||(z.length>=4&&dl(tw,z)<=(z.length<7?1:2)))));
 }
 function showList(arr,head){CTX.list=arr.slice(0,10);return (head?head:'')+'<ol>'+CTX.list.map(x=>'<li>'+esc(fmtT(x))+(x.due?' <span class="bcs">'+esc(dayName(x.due))+'</span>':'')+'</li>').join('')+'</ol>'}
 function pickOne(c,verb){if(c.length===1)return c[0];botReply('Welche meinst du?'+showList(c.slice(0,6)),'',c.length?'curious':'confused');CTX.pendingVerb=verb;return null}
@@ -4894,35 +4895,52 @@ function setTimerChat(min,label){
   clearTimeout(CTX.timer);const end=Date.now()+min*60000;CTX.timerEnd=end;
   CTX.timer=setTimeout(()=>{CTX.timerEnd=0;botReply(`<b>Zeit ist um!</b> ${esc(label||fmtDur(min))} sind vorbei. Zeit für eine kurze Pause oder die nächste Aufgabe.`,'','notify');try{toast('Timer abgelaufen')}catch(e){}},min*60000);
 }
-const VOC='erstellen erstelle erstell anlegen anlege hinzufügen hinzufüge eintragen eintrag notieren notiere termin termine aufgabe aufgaben todo erinnerung erinnere erinnern planen plane plan tagesplan wochenplan heute morgen übermorgen überfällig verschiebe verschieben schiebe löschen lösche entferne abhaken hake erledigt geschafft woche wochenübersicht priorität projekt projekte suche suchen finde hilfe danke hallo witz zitat timer pomodoro uhrzeit datum würfel münze vorschlag zuerst nächster nächste kannst brauche möchte möchtest machen mache einen eine neue neuen bitte kalender zeit frei fokus offen wichtig dringend'.split(' ');
+const VOC='erstellen erstelle erstell anlegen anlege hinzufügen hinzufüge eintragen eintrag notieren notiere termin termine aufgabe aufgaben todo erinnerung erinnere erinnern planen plane plan tagesplan wochenplan heute morgen übermorgen überfällig verschiebe verschieben schiebe löschen lösche entferne abhaken hake erledigt geschafft woche wochenübersicht priorität projekt projekte suche suchen finde hilfe danke hallo witz zitat timer pomodoro uhrzeit datum würfel münze vorschlag zuerst nächster nächste kannst brauche möchte möchtest machen mache einen eine neue neuen bitte kalender zeit frei fokus offen wichtig dringend füge fügen ergänze ergänzen hinzu dazu unteraufgabe teilaufgabe meeting treffen besprechung verabredung packe schreibe trage zeige zeig gehört unter hänge'.split(' ');
 function dl(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];}for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
-function fz(q){return q.split(' ').map(w=>{if(w.length<4||VOC.includes(w)||/\d/.test(w))return w;const th=w.length<7?1:2;let best=null,bd=9;for(const v of VOC){if(Math.abs(v.length-w.length)>th)continue;const d=dl(w,v);if(d<bd){bd=d;best=v}}return best&&bd<=th?best:w}).join(' ')}
+function fzW(w){if(w.length<4||VOC.includes(w)||/\d/.test(w))return w;const th=w.length<7?1:2;let best=null,bd=9;for(const v of VOC){if(Math.abs(v.length-w.length)>th)continue;const d=dl(w,v);if(d<bd){bd=d;best=v}}return best&&bd<=th?best:w}
+function fz(q){return q.split(' ').map(fzW).join(' ')}
+function fzRaw(r){return r.split(/\s+/).map(w=>{const l=w.toLowerCase().replace(/[.,!?;:]+$/,'');const f=fzW(l);return f!==l?f:w}).join(' ')}
 const LRN=()=>data.settings.botLearn||(data.settings.botLearn={});
-function dlgStart(type,title){BCH.dlg={type,title:title||'',when:'',step:title?'when':'title'};return dlgAsk()}
-function dlgAsk(){const D=BCH.dlg,w=D.type==='termin'?'Termin':'Aufgabe';
+const NEWP=D=>D.type==='termin'?'Neuer Termin: ':'Neue Aufgabe: ';
+const U0=raw=>raw.replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00');
+function addSubs(t,text){const parts=text.split(/\s*(?:,|;|\bund\b|\n)\s*/i).map(x=>x.trim().replace(/^(?:die|eine|ein|den|das)\s+(?:(?:unter|teil)?aufgabe|punkt)\s+/i,'').replace(/^(?:(?:unter|teil)?aufgabe|punkt)\s*[:\-]?\s*/i,'').replace(/[.!]+$/,'')).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));if(!parts.length)return [];t.sub=t.sub||[];parts.forEach(p=>t.sub.push({t:p,done:false}));commit();return parts}
+function lookCmd(q){return /\?|^(was|wie|wer|wann|wo|warum|plane|plan|zeige|zeig|hake|lösche|verschiebe|neue|neuer|neuen|suche|hilfe|danke|hallo|timer|projekte|diese|heute|morgen|und|merke|füge|erstelle|mach)\b/.test(q)}
+function dlgStart(type,title){BCH.dlg={type,title:title||'',when:'',tm:'',step:title?'when':'title'};return dlgAsk()}
+function dlgAsk(){const D=BCH.dlg;
+  if(D.type==='sub'){const t=data.tasks.find(z=>z.id===D.target);return botReply(D.step==='sub0'?`Welche Aufgaben soll ich zu <b>${esc(t?t.title:'')}</b> hinzufügen? Schreib sie mit Komma getrennt.`:`Möchtest du <b>Aufgaben</b> zu diesem ${t&&t.type==='termin'?'Termin':'Eintrag'} eintragen? Schreib sie mit Komma getrennt oder sag <i>nein</i>.`,'','curious')}
   if(D.step==='title')return botReply(`Gern! Wie soll ${D.type==='termin'?'der Termin':'die Aufgabe'} heißen?`,'','curious');
-  if(D.step==='when')return botReply(`Wann ist <b>${esc(D.title)}</b>? Zum Beispiel <i>heute</i>, <i>morgen 14 Uhr</i>, <i>Freitag</i> oder <i>12.12.</i>. Sag <i>ohne Datum</i>, wenn es keins gibt.`,'','curious');
-  if(D.step==='time')return botReply(`Um wie viel Uhr? Zum Beispiel <i>14:30</i> oder <i>ganztägig</i>.`,'','curious')}
+  if(D.step==='when')return botReply(`Wann ist <b>${esc(D.title)}</b>? Zum Beispiel <i>heute</i>, <i>morgen 14 Uhr</i>, <i>Freitag</i> oder <i>12.12.</i>.${D.type==='termin'?'':' Sag <i>ohne Datum</i>, wenn es keins gibt.'}`,'','curious');
+  if(D.step==='time')return botReply('Um wie viel Uhr? Zum Beispiel <i>14:30</i> oder <i>ganztägig</i>.','','curious');
+  if(D.step==='dur')return botReply('Wie lange dauert er? Zum Beispiel <i>45 Min</i> oder <i>1,5 Std</i>. Sag <i>normal</i> für 60 Minuten.','','curious')}
+function dlgFin(D){BCH.dlg=null;return chatRespond(NEWP(D)+D.title+' '+D.when+' '+(D.tm||''),1)}
 function dlgStep(raw,q){
   const D=BCH.dlg;
-  if(/^(abbrechen|abbruch|stopp|stop|vergiss es|lass es|nichts|nein danke|egal)\b/.test(q)){BCH.dlg=null;return botReply('Okay, abgebrochen.','','ok')}
-  if(D.step==='title'){const r=parse(raw.replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00'));if(r.title&&(r.due||r.time)){BCH.dlg=null;return chatRespond('Neue Aufgabe: '+raw,1)}D.title=raw.trim().replace(/^(?:der|die|das|ein|eine)\s+/i,'');D.step='when';return dlgAsk()}
+  if(D.type==='sub'){const t=data.tasks.find(z=>z.id===D.target);
+    if(!t||/^(nein|nee|nö|nichts|fertig|passt|danke|ok|okay|das wars|reicht|stopp|abbrechen|keine)\b/.test(q)){BCH.dlg=null;return botReply(rpick(['Alles klar, so bleibt es.','Okay, fertig.']),'','ok')}
+    if(/^(ja|jap|jo|gerne|klar|bitte)\b/.test(q)&&q.split(' ').length<3){D.step='sub0';return dlgAsk()}
+    const p=addSubs(t,raw);if(!p.length)return botReply('Das habe ich nicht verstanden. Schreib die Aufgaben mit Komma getrennt.','','confused');
+    D.step='sub0';return botReply(`Hinzugefügt zu <b>${esc(t.title)}</b>: ${esc(p.join(', '))}. Noch mehr? Sonst sag <i>fertig</i>.`,'','done')}
+  if(/^(abbrechen|abbruch|stopp|stop|vergiss es|lass es|nichts|nein danke|egal)\b/.test(q)&&D.step!=='dur'){BCH.dlg=null;return botReply('Okay, abgebrochen.','','ok')}
+  if(D.step==='title'){const r=parse(U0(raw));if(r.title&&(r.due||r.time)){BCH.dlg=null;return chatRespond(NEWP(D)+raw,1)}D.title=raw.trim().replace(/^(?:der|die|das|ein|eine)\s+/i,'');D.step='when';return dlgAsk()}
   if(D.step==='when'){
-    if(/^(ohne|kein|keins|keine|egal|später|irgendwann|nein)/.test(q)){BCH.dlg=null;return chatRespond('Neue Aufgabe: '+D.title,1)}
-    const r=parse('x '+raw.replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00'));
+    if(D.type!=='termin'&&/^(ohne|kein|keins|keine|egal|später|irgendwann|nein)/.test(q))return dlgFin(D);
+    const r=parse('x '+U0(raw));
     if(!r.due&&!r.time)return botReply('Das Datum habe ich nicht verstanden. Sag zum Beispiel <i>morgen</i>, <i>Freitag 9 Uhr</i> oder <i>12.12.</i>.','','confused');
-    D.when=raw.replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00');
-    if(D.type==='termin'&&!r.time){D.step='time';return dlgAsk()}
-    BCH.dlg=null;return chatRespond('Neue Aufgabe: '+D.title+' '+D.when,1)}
+    D.when=U0(raw);
+    if(D.type==='termin'){if(!r.time){D.step='time';return dlgAsk()}D.step='dur';return dlgAsk()}
+    return dlgFin(D)}
   if(D.step==='time'){
-    if(/^(ganztägig|ganztags|ohne|egal|kein)/.test(q)){BCH.dlg=null;return chatRespond('Neue Aufgabe: '+D.title+' '+D.when,1)}
-    const r=parse('x '+raw.replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00').replace(/^(\d{1,2})$/,'$1:00'));
+    if(/^(ganztägig|ganztags|ohne|egal|kein)/.test(q)){D.tm='';D.step='dur';return dlgAsk()}
+    const r=parse('x '+U0(raw).replace(/^(\d{1,2})$/,'$1:00'));
     if(!r.time)return botReply('Die Uhrzeit habe ich nicht verstanden. Schreib sie so: <i>14:30</i>.','','confused');
-    BCH.dlg=null;return chatRespond('Neue Aufgabe: '+D.title+' '+D.when+' '+r.time,1)}
+    D.tm=r.time;D.step='dur';return dlgAsk()}
+  if(D.step==='dur'){let dur=60;
+    if(!/^(normal|standard|egal|weiß nicht|ohne|keine?|passt|ok|okay)/.test(q)){const dm=q.replace(',','.').match(/(\d+(?:\.\d+)?)\s*(min|minuten|m|std|stunde|stunden|h)?/);if(!dm)return botReply('Die Dauer habe ich nicht verstanden. Schreib zum Beispiel <i>45 Min</i> oder <i>1,5 Std</i>.','','confused');const n=parseFloat(dm[1]),u=dm[2]||'';dur=Math.round(/^(std|stunde|stunden|h)/.test(u)||(!u&&n<=8)?n*60:n)}
+    CTX.pendDur=Math.max(5,Math.min(dur,1440));return dlgFin(D)}
 }
 function chatRespond(raw,inner){
   let q=cnorm(raw);const L=CTX.last;CTX.last=null;CTX.fell=false;
-  if(!inner&&BCH.dlg){const D0=BCH.dlg;return dlgStep(raw,q)}
+  if(!inner&&BCH.dlg){if(BCH.dlg.type==='sub'&&lookCmd(q))BCH.dlg=null;else return dlgStep(raw,q)}
   /* Lernen: Antwort auf "Was meinst du?" */
   if(!inner&&BCH.learn){const ph=BCH.learn;BCH.learn=null;
     if(/^(nichts|vergiss es|egal|abbrechen|lass es|nein)\b/.test(q))return botReply('Okay, vergessen.','','ok');
@@ -4988,24 +5006,43 @@ function chatRespond(raw,inner){
   if(/langweilig|langeweile/.test(q))return say(rpick(['Dann nutz die Zeit: Sag „Plane meinen Tag“ oder lass dir einen Witz erzählen.','Kennst du das? Ich habe auch Langeweile. Wie wäre ein Fun Fact? Sag „Fun Fact“.',`Zeit für etwas Neues! ${(()=>{const s=open().filter(x=>!isWeek(x))[0];return s?'Wie wäre <b>'+esc(s.title)+'</b>?':'Leg doch eine neue Aufgabe an oder plan etwas Schönes.'})()}`]),'idea');
   if(/traurig|deprimiert|einsam|schlecht drauf|schlechte laune|frustriert|ärger/.test(q))return say('Das tut mir leid. Ich bin da, wenn du reden magst. Vielleicht hilft eine kleine Pause oder ein Spaziergang. Und wenn du etwas abhaken willst, helfe ich gern.','sorry');
   if(/gut drauf|motiviert|bin glücklich|freu mich|geschafft|alles erledigt|bin fertig/.test(q))return say(rpick(['Stark! Das freut mich. Weiter so!','Super, das ist die richtige Stimmung. Wollen wir noch etwas einplanen?']),'done');
+  /* Unteraufgaben zu Terminen/Aufgaben */
+  {const rf=fzRaw(raw),V='(?:füge|fügen|ergänze|ergänzen|trage|tragen|schreibe|schreiben|packe|hänge|setze|lege)';
+    let key=null,txt='',m2;
+    if(m2=rf.match(new RegExp('^\\s*'+V+'\\s+(?:(?:zu|bei|in|unter|im|zum|zur)\\s+)(.+?)\\s*(?:hinzu|dazu)?\\s*$','i'))){
+      let rest=m2[1].replace(/\s+(?:hinzu|dazu)$/i,'');const col=rest.indexOf(':');
+      if(col>0){key=rest.slice(0,col);txt=rest.slice(col+1)}
+      else{const w=rest.split(' '),st=k=>{const kk=cnorm(w.slice(0,k).join(' ')).replace(/^(die|den|das|der|dem|meine|mein|aufgabe|termin)\\s+/,'');return open().filter(x=>cnorm(x.title).includes(kk))};
+        for(let k=w.length-1;k>=1&&key==null;k--){if(st(k).length===1){key=w.slice(0,k).join(' ');txt=w.slice(k).join(' ')}}
+        for(let k=1;k<w.length&&key==null;k++){if(findTasks(w.slice(0,k).join(' ')).length===1){key=w.slice(0,k).join(' ');txt=w.slice(k).join(' ')}}
+        if(key==null&&findTasks(rest).length){key=rest;txt=''}}}
+    else if((m2=rf.match(new RegExp('^\\s*'+V+'\\s+(?!zu\\b|bei\\b|in\\b|unter\\b)(.+?)\\s+(?:zu|bei|in|unter|im|zum|zur)\\s+(?:dem |der |den |die |das |meinem |meiner )?(?:termin |aufgabe |meeting )?(.+?)(?:\\s+(?:hinzu|dazu|ein))?\\s*$','i')))&&!/^(?:einen|eine|ein|neuen|neue)?\s*(?:neuen |neue )?(?:termin|aufgabe|todo)$/i.test(m2[1])){txt=m2[1];key=m2[2]}
+    if(key!=null){const c=findTasks(key);
+      if(c.length===1){const t=data.tasks.find(z=>z.id===c[0].id);
+        if(!cnorm(txt)){BCH.dlg={type:'sub',target:t.id,step:'sub0'};return dlgAsk()}
+        const p=addSubs(t,txt);if(p.length){CTX.list=[t];return say(`Zu <b>${esc(t.title)}</b> hinzugefügt: ${esc(p.join(', '))}. Es gibt jetzt ${t.sub.length} Aufgabe${t.sub.length===1?'':'n'} darin.`,'done')}}
+      else if(c.length>1)return say('Zu welchem meinst du?'+showList(c.slice(0,6)),'curious')}}
+  if(m=q.match(/^(?:zeige?|zeig mir|was (?:gehört|ist|steht) (?:zu|in|bei|unter)|welche aufgaben (?:hat|sind (?:in|bei|unter)|gehören zu))\s+(?:dem |der |den |die |das )?(?:termin |aufgabe )?(.+?)\s*\??$/)){
+    const c=findTasks(m[1]);if(c.length===1){const t=c[0];CTX.list=[t];const sb=t.sub||[];return say(`<b>${esc(t.title)}</b>${t.time?' ('+esc(t.time)+')':''}:`+(sb.length?'<ul>'+sb.map(z=>`<li>${z.done?'✓ ':''}${esc(z.t)}</li>`).join('')+'</ul>':' Noch keine Aufgaben darin. Sag „Füge zu '+esc(t.title)+' hinzu“.'),'explain')}}
   /* Aufgabe/Termin anlegen: natürliche Sprache, fragt nach */
-  if(!/^\s*(?:neue|neuen)\s+(?:aufgabe|termin|todo)\s*[:,-]/i.test(raw)){const cm=q.match(/\b(erstell\w*|anleg\w*|hinzufüg\w*|eintrag\w*|notier\w*|mach\w*|brauch\w*|möcht\w*|will|neue\w*|neuen|hab\w*|setz\w*|plan\w*|ausmach\w*|vereinbar\w*)\b.*?\b(termin\w*|aufgabe\w*|todo|erinnerung\w*)\b(.*)$/)||q.match(/^(?:.*\b)?(termin\w*|aufgabe\w*|todo|erinnerung\w*)\s+(erstell\w*|anleg\w*|hinzufüg\w*|eintrag\w*|notier\w*|machen|vereinbaren)\s*(.*)$/);
+  if(!/^\s*neue[rn]?\s+(?:aufgabe|termin|todo|meeting)\s*[:,-]/i.test(raw)){const cm=q.match(/\b(erstell\w*|anleg\w*|hinzufüg\w*|eintrag\w*|notier\w*|mach\w*|brauch\w*|möcht\w*|will|neue\w*|neuen|hab\w*|setz\w*|plan\w*|ausmach\w*|vereinbar\w*)\b.*?\b(termin\w*|aufgabe\w*|todo|erinnerung\w*)\b(.*)$/)||q.match(/^(?:.*\b)?(termin\w*|aufgabe\w*|todo|erinnerung\w*)\s+(erstell\w*|anleg\w*|hinzufüg\w*|eintrag\w*|notier\w*|machen|vereinbaren)\s*(.*)$/);
     if(cm&&!/^(neue|neuen|neue aufgabe)\b.*:/.test(q)&&!/(wie viele|welche|zeig|zeige|was|wann|lösch|hake|verschieb|nächste)/.test(q.split(/termin|aufgabe|todo|erinnerung/)[0])){
-      const kind=/termin|erinnerung/.test(q)?'termin':'aufgabe';
+      const kind=/termin|meeting|treffen|besprechung|verabredung|erinnerung/.test(q)?'termin':'aufgabe';
       let rest=(cm[3]||'').replace(/^\s*(?:für|namens|mit dem (?:titel|namen)|heißt|:|zum thema|bitte|erstellen|anlegen|hinzufügen)\s*/g,'').trim();
       const rr=rest.replace(/\b(?:bitte|mal|erstellen|anlegen|machen|hinzufügen|eintragen|notieren|kannst du|könntest du)\b/g,'').trim();
       const k=raw.search(new RegExp(cm[2]?cm[2].slice(0,5):'zzz','i'));
       const orig=rr&&k>=0?raw.slice(k).replace(/^\S+\s*/,'').replace(/^\s*(?:für|namens|mit dem (?:titel|namen)|heißt|:|zum thema)\s*/i,'').replace(/\b(?:bitte|mal|erstellen|anlegen|hinzufügen|eintragen|notieren)\b/gi,'').trim():'';
-      if(orig&&orig.split(' ').length>0&&!/^(neu|neue|neuen|einen|eine|ein)$/i.test(orig))return chatRespond('Neue Aufgabe: '+orig,1);
+      if(orig&&orig.split(' ').length>0&&!/^(neu|neue|neuen|einen|eine|ein)$/i.test(orig))return chatRespond((kind==='termin'?'Neuer Termin: ':'Neue Aufgabe: ')+orig,1);
       return dlgStart(kind)}}
   /* Aufgabe anlegen */
-  m=raw.match(/^\s*(?:(?:neue|neuen)\s+(?:aufgabe|termin|todo)|erinnere\s+mich\s+(?:an|daran|dass|,)?|füge?\s+(?:eine\s+)?(?:aufgabe\s+)?hinzu|trag(?:e)?\s+(?:eine\s+)?(?:aufgabe\s+)?ein|leg(?:e)?\s+(?:eine\s+)?(?:neue\s+)?(?:aufgabe\s+)?an|notiere?|aufgabe)\s*[:,-]?\s*(.+)$/i);
-  if(m){const r=parse(m[1].replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00').replace(/\b(\d{1,2})\.(\d{2})\s*uhr\b/gi,'$1:$2'));if(!r.title)return say('Wie soll die Aufgabe heißen?','curious');
-    const p=data.projects.find(p=>p.id===r.project);
-    const task=Object.assign({id:uid(),title:r.title,type:'todo',note:'',done:false,due:r.due||(r.time?today():null),time:r.time||'',dur:r.dur||30,prio:r.prio||4,project:r.project||'inbox',repeat:r.repeat||'',sub:[],created:today(),by:SESS&&SESS.uid||null,byn:SESS&&SESS.name||null});
+  m=raw.match(/^\s*(?:(?:neue[rn]?)\s+(?:aufgabe|termin|todo|meeting)|erinnere\s+mich\s+(?:an|daran|dass|,)?|füge?\s+(?:eine\s+)?(?:aufgabe\s+)?hinzu|trag(?:e)?\s+(?:eine\s+)?(?:aufgabe\s+)?ein|leg(?:e)?\s+(?:eine\s+)?(?:neue\s+)?(?:aufgabe\s+)?an|notiere?|aufgabe)\s*[:,-]?\s*(.+)$/i);
+  if(m){const r=parse(m[1].replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00').replace(/\b(\d{1,2})\.(\d{2})\s*uhr\b/gi,'$1:$2'));const isT=/^\s*neue[rn]?\s+(?:termin|meeting)/i.test(raw);if(!r.title)return say(isT?'Wie soll der Termin heißen?':'Wie soll die Aufgabe heißen?','curious');
+    const p=data.projects.find(p=>p.id===r.project),pd=CTX.pendDur;CTX.pendDur=0;
+    const task=Object.assign({id:uid(),title:r.title,type:isT?'termin':'todo',note:'',done:false,due:r.due||(r.time||isT?today():null),time:r.time||'',dur:isT?(pd||r.dur||60):(r.dur||30),rems:[],fired:[],prio:r.prio||4,project:r.project||'inbox',repeat:r.repeat||'',sub:[],created:today(),by:SESS&&SESS.uid||null,byn:SESS&&SESS.name||null});
     data.tasks.push(task);commit();CTX.list=[task];
     const w=[task.due?dayName(task.due):'',task.time?task.time+' Uhr':'',task.prio<4?'P'+task.prio:'',p?'#'+p.name:''].filter(Boolean).join(', ');
-    return say(`Angelegt: <b>${esc(task.title)}</b>${w?' ('+esc(w)+')':''}. ${rpick(['Soll ich noch etwas eintragen?','Das habe ich dir notiert.','Erledigt!'])}`,'done')}
+    if(isT){BCH.dlg={type:'sub',target:task.id,step:'sub'};return say(`Termin angelegt: <b>${esc(task.title)}</b>${w?' ('+esc(w)+(task.time?', '+fmtDur(task.dur):'')+')':''}.<br>Möchtest du <b>Aufgaben</b> dazu eintragen? Schreib sie mit Komma getrennt oder sag <i>nein</i>.`,'done')}
+    return say(`Aufgabe angelegt: <b>${esc(task.title)}</b>${w?' ('+esc(w)+')':''}. ${rpick(['Soll ich noch etwas eintragen?','Das habe ich dir notiert.','Erledigt!'])}`,'done')}
   /* Abhaken */
   m=q.match(/^(?:hake|hak|setze?|markiere?|streiche?)\s+(.+?)\s*(?:ab|als erledigt|erledigt|durch)?$/)||q.match(/^(.+?)\s+(?:ist\s+)?(?:erledigt|fertig|geschafft)$/)||q.match(/^ich (?:habe|hab)\s+(.+?)\s+(?:erledigt|geschafft|fertig)$/);
   if(m&&!/^(alles|meinen tag|mich)$/.test(m[1])&&!/aufgaben? hinzu|termin hinzu/.test(q)){
@@ -5169,7 +5206,7 @@ function fitBot(){
     if(!Ha){botEl.style.display='none';bot3.paused=true;return}
     const Ww=Math.round(r0.width-16),sp=document.querySelector('.botsp');if(sp&&Math.abs(sp.offsetHeight-(Ha+10))>1)sp.style.height=(Ha+10)+'px';
     botEl.style.display='block';botEl.style.width=Ww+'px';botEl.style.height=Ha+'px';botEl.style.left=Math.round(r0.left+8)+'px';botEl.style.bottom=Math.round(window.innerHeight-fr0.top)+'px';
-    const ch=document.querySelector('#botchat');if(ch){ch.style.display='';if(ch.classList.contains('on')){ch.style.left=Math.round(r0.right+12)+'px';ch.style.bottom=Math.round(window.innerHeight-fr0.top)+'px';ch.style.height=Ha+'px'}}
+    const ch=document.querySelector('#botchat');if(ch){ch.style.display='';if(ch.classList.contains('on')){ch.style.left=Math.round(r0.right+12)+'px';ch.style.top='12px';ch.style.bottom='12px';ch.style.height='auto'}}
     if(bot3w!==Ww||bot3h!==Ha){bot3w=Ww;bot3h=Ha;bot3.resize(Ww,Ha)}bot3.paused=false;return}
   if(!foot||!sb||document.body.classList.contains('sbc')){botEl.style.display='none';if(bot3)bot3.paused=true;return}
   const H=botH(),fr=foot.getBoundingClientRect();
