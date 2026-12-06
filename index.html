@@ -4784,6 +4784,7 @@ function botMount(){
   chatBuild();
     botEl.querySelector('#bbchat').addEventListener('click',e=>{e.stopPropagation();botAct();chatToggle()});
   
+  document.addEventListener('pointerdown',e=>{const c=document.querySelector('#botchat');if(!c||!c.classList.contains('on'))return;if(e.target.closest&&(e.target.closest('#botchat')||e.target.closest('#bot')||e.target.closest('.toast')))return;chatToggle(false)},true);
   ['mousemove','keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>botAct(),{passive:true}));
   setInterval(()=>{
     if(!botEl||botEl.style.display==='none')return;
@@ -4893,8 +4894,45 @@ function setTimerChat(min,label){
   clearTimeout(CTX.timer);const end=Date.now()+min*60000;CTX.timerEnd=end;
   CTX.timer=setTimeout(()=>{CTX.timerEnd=0;botReply(`<b>Zeit ist um!</b> ${esc(label||fmtDur(min))} sind vorbei. Zeit für eine kurze Pause oder die nächste Aufgabe.`,'','notify');try{toast('Timer abgelaufen')}catch(e){}},min*60000);
 }
-function chatRespond(raw){
-  const q=cnorm(raw),L=CTX.last;CTX.last=null;
+const VOC='erstellen erstelle erstell anlegen anlege hinzufügen hinzufüge eintragen eintrag notieren notiere termin termine aufgabe aufgaben todo erinnerung erinnere erinnern planen plane plan tagesplan wochenplan heute morgen übermorgen überfällig verschiebe verschieben schiebe löschen lösche entferne abhaken hake erledigt geschafft woche wochenübersicht priorität projekt projekte suche suchen finde hilfe danke hallo witz zitat timer pomodoro uhrzeit datum würfel münze vorschlag zuerst nächster nächste kannst brauche möchte möchtest machen mache einen eine neue neuen bitte kalender zeit frei fokus offen wichtig dringend'.split(' ');
+function dl(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];}for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+function fz(q){return q.split(' ').map(w=>{if(w.length<4||VOC.includes(w)||/\d/.test(w))return w;const th=w.length<7?1:2;let best=null,bd=9;for(const v of VOC){if(Math.abs(v.length-w.length)>th)continue;const d=dl(w,v);if(d<bd){bd=d;best=v}}return best&&bd<=th?best:w}).join(' ')}
+const LRN=()=>data.settings.botLearn||(data.settings.botLearn={});
+function dlgStart(type,title){BCH.dlg={type,title:title||'',when:'',step:title?'when':'title'};return dlgAsk()}
+function dlgAsk(){const D=BCH.dlg,w=D.type==='termin'?'Termin':'Aufgabe';
+  if(D.step==='title')return botReply(`Gern! Wie soll ${D.type==='termin'?'der Termin':'die Aufgabe'} heißen?`,'','curious');
+  if(D.step==='when')return botReply(`Wann ist <b>${esc(D.title)}</b>? Zum Beispiel <i>heute</i>, <i>morgen 14 Uhr</i>, <i>Freitag</i> oder <i>12.12.</i>. Sag <i>ohne Datum</i>, wenn es keins gibt.`,'','curious');
+  if(D.step==='time')return botReply(`Um wie viel Uhr? Zum Beispiel <i>14:30</i> oder <i>ganztägig</i>.`,'','curious')}
+function dlgStep(raw,q){
+  const D=BCH.dlg;
+  if(/^(abbrechen|abbruch|stopp|stop|vergiss es|lass es|nichts|nein danke|egal)\b/.test(q)){BCH.dlg=null;return botReply('Okay, abgebrochen.','','ok')}
+  if(D.step==='title'){const r=parse(raw.replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00'));if(r.title&&(r.due||r.time)){BCH.dlg=null;return chatRespond('Neue Aufgabe: '+raw,1)}D.title=raw.trim().replace(/^(?:der|die|das|ein|eine)\s+/i,'');D.step='when';return dlgAsk()}
+  if(D.step==='when'){
+    if(/^(ohne|kein|keins|keine|egal|später|irgendwann|nein)/.test(q)){BCH.dlg=null;return chatRespond('Neue Aufgabe: '+D.title,1)}
+    const r=parse('x '+raw.replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00'));
+    if(!r.due&&!r.time)return botReply('Das Datum habe ich nicht verstanden. Sag zum Beispiel <i>morgen</i>, <i>Freitag 9 Uhr</i> oder <i>12.12.</i>.','','confused');
+    D.when=raw.replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00');
+    if(D.type==='termin'&&!r.time){D.step='time';return dlgAsk()}
+    BCH.dlg=null;return chatRespond('Neue Aufgabe: '+D.title+' '+D.when,1)}
+  if(D.step==='time'){
+    if(/^(ganztägig|ganztags|ohne|egal|kein)/.test(q)){BCH.dlg=null;return chatRespond('Neue Aufgabe: '+D.title+' '+D.when,1)}
+    const r=parse('x '+raw.replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00').replace(/^(\d{1,2})$/,'$1:00'));
+    if(!r.time)return botReply('Die Uhrzeit habe ich nicht verstanden. Schreib sie so: <i>14:30</i>.','','confused');
+    BCH.dlg=null;return chatRespond('Neue Aufgabe: '+D.title+' '+D.when+' '+r.time,1)}
+}
+function chatRespond(raw,inner){
+  let q=cnorm(raw);const L=CTX.last;CTX.last=null;CTX.fell=false;
+  if(!inner&&BCH.dlg){const D0=BCH.dlg;return dlgStep(raw,q)}
+  /* Lernen: Antwort auf "Was meinst du?" */
+  if(!inner&&BCH.learn){const ph=BCH.learn;BCH.learn=null;
+    if(/^(nichts|vergiss es|egal|abbrechen|lass es|nein)\b/.test(q))return botReply('Okay, vergessen.','','ok');
+    chatRespond(raw,1);if(!CTX.fell){LRN()[ph]=raw;try{commit()}catch(e){};chatAdd('bot',`<div class="bcs">Gemerkt: „${esc(ph)}“ führt künftig zu „${esc(raw)}“.</div>`)}return}
+  q=fz(q);
+  if(!inner){const lk=LRN()[q]||LRN()[cnorm(raw)];if(lk)return chatRespond(lk,1)}
+  let tm;
+  if(tm=raw.match(/^\s*(?:merke? dir|lerne?)\s*[:,]?\s*[„"']?(.+?)[„"']?\s*(?:=|->|→|heißt|bedeutet|ist wie|soll)\s*[„"']?(.+?)[„"']?\s*$/i)||raw.match(/^\s*wenn ich [„"']?(.+?)[„"']? (?:sage|schreibe|eingebe)\s*[,:]?\s*(?:dann |soll(?:st)? du )?[„"']?(.+?)[„"']?\s*$/i)){LRN()[cnorm(tm[1])]=tm[2].trim();try{commit()}catch(e){};return botReply(`Gemerkt! Wenn du „${esc(tm[1])}“ schreibst, mache ich „${esc(tm[2])}“.`,'','done')}
+  if(/was hast du (?:gelernt|dir gemerkt)|gelernte? (?:befehle|sachen)/.test(q)){const k=Object.entries(LRN());return botReply(k.length?'Das habe ich gelernt:<ul>'+k.map(([a,b])=>`<li>„${esc(a)}“ → ${esc(b)}</li>`).join('')+'</ul>':'Noch nichts. Sag „Merke dir: X = Y“ oder erkläre es mir, wenn ich etwas nicht verstehe.','','explain')}
+  if(/vergiss (?:alles|das gelernte|alle befehle)/.test(q)){data.settings.botLearn={};try{commit()}catch(e){};return botReply('Alles Gelernte vergessen.','','ok')}
   const yes=/^(ja|jap|jo|klar|ok|okay|mach|mach das|gerne|gern|bitte|eintragen|trag ein|trag es ein|passt|los|genau|sicher|auf jeden fall|ja bitte|ja gerne)\b/.test(q),no=/^(nein|nee|nö|nope|lieber nicht|abbrechen|stopp|stop|doch nicht)\b/.test(q);
   const P=BCH.pending;
   if(P&&yes){BCH.pending=null;return P.run()}
@@ -4950,6 +4988,16 @@ function chatRespond(raw){
   if(/langweilig|langeweile/.test(q))return say(rpick(['Dann nutz die Zeit: Sag „Plane meinen Tag“ oder lass dir einen Witz erzählen.','Kennst du das? Ich habe auch Langeweile. Wie wäre ein Fun Fact? Sag „Fun Fact“.',`Zeit für etwas Neues! ${(()=>{const s=open().filter(x=>!isWeek(x))[0];return s?'Wie wäre <b>'+esc(s.title)+'</b>?':'Leg doch eine neue Aufgabe an oder plan etwas Schönes.'})()}`]),'idea');
   if(/traurig|deprimiert|einsam|schlecht drauf|schlechte laune|frustriert|ärger/.test(q))return say('Das tut mir leid. Ich bin da, wenn du reden magst. Vielleicht hilft eine kleine Pause oder ein Spaziergang. Und wenn du etwas abhaken willst, helfe ich gern.','sorry');
   if(/gut drauf|motiviert|bin glücklich|freu mich|geschafft|alles erledigt|bin fertig/.test(q))return say(rpick(['Stark! Das freut mich. Weiter so!','Super, das ist die richtige Stimmung. Wollen wir noch etwas einplanen?']),'done');
+  /* Aufgabe/Termin anlegen: natürliche Sprache, fragt nach */
+  if(!/^\s*(?:neue|neuen)\s+(?:aufgabe|termin|todo)\s*[:,-]/i.test(raw)){const cm=q.match(/\b(erstell\w*|anleg\w*|hinzufüg\w*|eintrag\w*|notier\w*|mach\w*|brauch\w*|möcht\w*|will|neue\w*|neuen|hab\w*|setz\w*|plan\w*|ausmach\w*|vereinbar\w*)\b.*?\b(termin\w*|aufgabe\w*|todo|erinnerung\w*)\b(.*)$/)||q.match(/^(?:.*\b)?(termin\w*|aufgabe\w*|todo|erinnerung\w*)\s+(erstell\w*|anleg\w*|hinzufüg\w*|eintrag\w*|notier\w*|machen|vereinbaren)\s*(.*)$/);
+    if(cm&&!/^(neue|neuen|neue aufgabe)\b.*:/.test(q)&&!/(wie viele|welche|zeig|zeige|was|wann|lösch|hake|verschieb|nächste)/.test(q.split(/termin|aufgabe|todo|erinnerung/)[0])){
+      const kind=/termin|erinnerung/.test(q)?'termin':'aufgabe';
+      let rest=(cm[3]||'').replace(/^\s*(?:für|namens|mit dem (?:titel|namen)|heißt|:|zum thema|bitte|erstellen|anlegen|hinzufügen)\s*/g,'').trim();
+      const rr=rest.replace(/\b(?:bitte|mal|erstellen|anlegen|machen|hinzufügen|eintragen|notieren|kannst du|könntest du)\b/g,'').trim();
+      const k=raw.search(new RegExp(cm[2]?cm[2].slice(0,5):'zzz','i'));
+      const orig=rr&&k>=0?raw.slice(k).replace(/^\S+\s*/,'').replace(/^\s*(?:für|namens|mit dem (?:titel|namen)|heißt|:|zum thema)\s*/i,'').replace(/\b(?:bitte|mal|erstellen|anlegen|hinzufügen|eintragen|notieren)\b/gi,'').trim():'';
+      if(orig&&orig.split(' ').length>0&&!/^(neu|neue|neuen|einen|eine|ein)$/i.test(orig))return chatRespond('Neue Aufgabe: '+orig,1);
+      return dlgStart(kind)}}
   /* Aufgabe anlegen */
   m=raw.match(/^\s*(?:(?:neue|neuen)\s+(?:aufgabe|termin|todo)|erinnere\s+mich\s+(?:an|daran|dass|,)?|füge?\s+(?:eine\s+)?(?:aufgabe\s+)?hinzu|trag(?:e)?\s+(?:eine\s+)?(?:aufgabe\s+)?ein|leg(?:e)?\s+(?:eine\s+)?(?:neue\s+)?(?:aufgabe\s+)?an|notiere?|aufgabe)\s*[:,-]?\s*(.+)$/i);
   if(m){const r=parse(m[1].replace(/\b(\d{1,2})\s*uhr\b/gi,'$1:00').replace(/\b(\d{1,2})\.(\d{2})\s*uhr\b/gi,'$1:$2'));if(!r.title)return say('Wie soll die Aufgabe heißen?','curious');
@@ -5058,6 +5106,7 @@ function chatRespond(raw){
   m=raw.match(/^\s*(?:was|wer)\s+(?:ist|sind|war|waren|bedeutet|heißt|macht)\s+(?:(?:ein|eine|einen|der|die|das|dem|den)\s+)?(.+?)\s*\??$/i)||raw.match(/^\s*(?:erkl[aä]re?(?:\s+mir)?|erz[aä]hl(?:e)?\s+(?:mir\s+)?(?:was\s+)?(?:über|von)|was\s+weißt\s+du\s+über|infos?\s+(?:über|zu)|definiere?|schlag\s+(?:nach|mal nach)|wikipedia)\s+(?:(?:ein|eine|einen|der|die|das|dem|den)\s+)?(.+?)\s*\??$/i)||raw.match(/^\s*(?:wo\s+(?:liegt|ist)|wann\s+(?:war|wurde|ist)|wie\s+(?:hoch|groß|alt|lang|weit)\s+(?:ist|sind|war))\s+(.+?)\s*\??$/i);
   if(m&&m[1]&&m[1].split(' ').length<=6)return wikiReply(m[1]);
   if(/^(?:warum|wieso|weshalb|wie|wo|wann|welche[rsmn]?|wofür|woher|wohin|was|wer)\b/.test(q)&&q.split(' ').length>=3)return wikiReply(raw.replace(/\?+$/,''));
+  CTX.fell=true;if(!inner){BCH.learn=raw;return say(rpick(['Das habe ich noch nicht verstanden. ','Hm, da komme ich nicht mit. '])+'Was meinst du damit? Schreib mir den Befehl dazu, zum Beispiel <b>„Plane meinen Tag“</b> oder <b>„Neue Aufgabe: …“</b>, dann merke ich mir das für nächstes Mal. Oder sag <b>nichts</b>, dann vergesse ich es.','curious')}
   return say(rpick(['Das habe ich nicht verstanden. ','Hm, da komme ich nicht mit. ','Da bin ich überfragt. '])+'Versuch es zum Beispiel mit <b>„Plane meinen Tag“</b>, <b>„Neue Aufgabe: Wäsche waschen morgen P3“</b> oder frag mich etwas wie <b>„Was ist ein Schwarzes Loch?“</b>. <b>Hilfe</b> zeigt alles, was ich kann.','confused');
 }
 const cnorm=s=>s.toLowerCase().replace(/[.!?;]+/g,' ').replace(/\s+/g,' ').trim();
