@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Todolist</title><meta name="app-build" content="202612072019"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
+<title>Todolist</title><meta name="app-build" content="202612072021"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -711,6 +711,7 @@ body.vivid .wgb.fr.done .wgfc{background:#fff}
 .kind.on{border-color:var(--accent);background:var(--accent-soft)}
 .sec.today{color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){#alarm{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.18)}}.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+@media (max-width:779px){body:has(#layer .scrim) .tabs,body:has(#conf) .tabs{opacity:0;pointer-events:none;transform:translateY(120%);transition:opacity .15s,transform .2s}}
 .al.dg{max-height:70vh;overflow:auto;display:block}.al.dg>b{display:block;font-size:15.5px}.dgl{margin:8px 0 6px;display:flex;flex-direction:column;gap:2px}.dgr{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line)}.dgr:last-child{border:0}.dgc{flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid var(--c);background:none;padding:0;position:relative}.dgt{flex:1;min-width:0;font-weight:600;font-size:14.5px}.dgm{font-size:12.5px;color:var(--muted)}.dgp{font-size:11.5px;font-weight:700;width:20px;text-align:right}.dgr.ok .dgt{text-decoration:line-through;opacity:.5}.dgr.ok .dgc{background:var(--c)}
 .cfcut{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.cfcut span{flex:1 1 100%;font-size:13.5px;color:var(--muted)}.cfcut .in{flex:1;min-width:0}.rmc{margin-bottom:12px}.rmh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rmh .in{width:auto;flex:1;min-width:90px}.rmd{display:flex;gap:6px;margin:10px 0 0;flex-wrap:wrap}.rmd button{min-width:38px;height:34px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px}.rmd button.on{background:var(--accent);border-color:var(--accent);color:#fff}.rmoff{opacity:.55}.rmt{position:relative;width:46px;height:28px;border-radius:14px;border:0;background:var(--line);flex:none}.rmt:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .18s}.rmt.on{background:var(--accent)}.rmt.on:after{left:21px}
 </style>
@@ -6702,12 +6703,12 @@ function vReminders(){
   h+=rs.map(r=>`<div class="card rmc ${r.on?'':'rmoff'}"><div class="rmh">
     <select class="in rk" data-rid="${r.id}" data-f="kind"><option value="today"${r.kind==='today'?' selected':''}>Offene Aufgaben heute</option><option value="tomorrow"${r.kind==='tomorrow'?' selected':''}>Übersicht für morgen</option><option value="text"${r.kind==='text'?' selected':''}>Eigener Text</option></select>
     <input type="text" inputmode="numeric" maxlength="5" class="in rk" data-rid="${r.id}" data-f="time" value="${esc(r.time)}" placeholder="21:00" aria-label="Uhrzeit (24 Stunden)" style="max-width:110px;text-align:center">
-    <button class="rmt ${r.on?'on':''}" data-act="remon" data-id="${r.id}" aria-label="An oder aus" aria-pressed="${!!r.on}"></button></div>
+    <button class="rmt ${r.on?'on':''}" data-act="rmon" data-id="${r.id}" aria-label="An oder aus" aria-pressed="${!!r.on}"></button></div>
     ${r.kind==='text'?`<input class="in rk" data-rid="${r.id}" data-f="text" value="${esc(r.text||'')}" placeholder="Text der Erinnerung" style="margin-top:10px">`:''}
-    <div class="rmd">${DN.map(([d,l])=>`<button class="${r.days.includes(d)?'on':''}" data-act="remday" data-id="${r.id}" data-d="${d}">${l}</button>`).join('')}</div>
-    <div class="setrow" style="margin-top:10px"><span>Art: <b>${r.type==='alarm'?'Dringender Alarm':'Benachrichtigung'}</b></span><span><button class="btn" data-act="remtype" data-id="${r.id}">Wechseln</button> <button class="btn" data-act="remtest" data-id="${r.id}">Test</button> <button class="btn" data-act="remdel" data-id="${r.id}">Löschen</button></span></div></div>`).join('');
+    <div class="rmd">${DN.map(([d,l])=>`<button class="${r.days.includes(d)?'on':''}" data-act="rmday" data-id="${r.id}" data-d="${d}">${l}</button>`).join('')}</div>
+    <div class="setrow" style="margin-top:10px"><span>Art: <b>${r.type==='alarm'?'Dringender Alarm':'Benachrichtigung'}</b></span><span><button class="btn" data-act="rmtype" data-id="${r.id}">Wechseln</button> <button class="btn" data-act="rmtest" data-id="${r.id}">Test</button> <button class="btn" data-act="rmdel" data-id="${r.id}">Löschen</button></span></div></div>`).join('');
   h+=`<div class="card"><b>Neue Erinnerung</b><p style="margin-top:2px">Vorlage wählen, danach Uhrzeit, Tage und Art anpassen.</p><div class="chips" style="justify-content:flex-start;margin:10px 0 0">
-    <button class="chip" data-act="remadd" data-k="abend">Abends: offene Aufgaben</button><button class="chip" data-act="remadd" data-k="morgen">Abends: Vorschau auf morgen</button><button class="chip" data-act="remadd" data-k="tag">Morgens: Tagesübersicht</button><button class="chip" data-act="remadd" data-k="text">Eigener Text</button></div></div>
+    <button class="chip" data-act="rmadd" data-k="abend">Abends: offene Aufgaben</button><button class="chip" data-act="rmadd" data-k="morgen">Abends: Vorschau auf morgen</button><button class="chip" data-act="rmadd" data-k="tag">Morgens: Tagesübersicht</button><button class="chip" data-act="rmadd" data-k="text">Eigener Text</button></div></div>
   <p class="sub" style="font-size:12.5px;margin:6px 4px">Erinnerungen erscheinen, solange die App geöffnet oder im Hintergrund aktiv ist. Bei geschlossener App auf dem iPhone kann eine Web-App keine Meldungen senden.</p>`;
   return h;
 }
@@ -7047,13 +7048,13 @@ document.addEventListener('click',e=>{
       const sl=freeSlot(t);if(!sl){toast('Keine freie Zeit in den nächsten 2 Wochen');break}
       if(t.repeat){const d=fromIso(sl.d);d.setHours(0,toMin(sl.time),0,0);data.snoozes.push({taskId:t.id,at:d.getTime(),type:'push'});save();toast('Erinnerung wieder '+dayName(sl.d)+' '+sl.time+' Uhr');break}
       t.due=sl.d;t.time=sl.time;t.dur=t.dur||30;t.fired=[];commit();toast('Verschoben auf '+dayName(sl.d)+' '+sl.time+' Uhr');break}
-    case 'remadd':{const P={abend:{kind:'today',time:'21:00'},morgen:{kind:'tomorrow',time:'20:00'},tag:{kind:'today',time:'07:30'},text:{kind:'text',time:'12:00',text:'Kurz Pause machen'}}[el.dataset.k]||{kind:'today',time:'21:00'};
+    case 'rmadd':{const P={abend:{kind:'today',time:'21:00'},morgen:{kind:'tomorrow',time:'20:00'},tag:{kind:'today',time:'07:30'},text:{kind:'text',time:'12:00',text:'Kurz Pause machen'}}[el.dataset.k]||{kind:'today',time:'21:00'};
       (data.settings.reminders=data.settings.reminders||[]).push(Object.assign({id:uid(),days:[0,1,2,3,4,5,6],type:'push',on:true,last:''},P));commit();break}
-    case 'remday':{const r=remBy(el.dataset.id);if(r){const d=+el.dataset.d,i=r.days.indexOf(d);if(i<0)r.days.push(d);else if(r.days.length>1)r.days.splice(i,1);commit()}break}
-    case 'remtype':{const r=remBy(el.dataset.id);if(r){r.type=r.type==='alarm'?'push':'alarm';commit()}break}
-    case 'remon':{const r=remBy(el.dataset.id);if(r){r.on=!r.on;r.last='';commit()}break}
-    case 'remdel':{data.settings.reminders=(data.settings.reminders||[]).filter(x=>x.id!==el.dataset.id);commit();break}
-    case 'remtest':{const r=remBy(el.dataset.id);if(r)fireRem(r,true);break}
+    case 'rmday':{const r=remBy(el.dataset.id);if(r){const d=+el.dataset.d,i=r.days.indexOf(d);if(i<0)r.days.push(d);else if(r.days.length>1)r.days.splice(i,1);commit()}break}
+    case 'rmtype':{const r=remBy(el.dataset.id);if(r){r.type=r.type==='alarm'?'push':'alarm';commit()}break}
+    case 'rmon':{const r=remBy(el.dataset.id);if(r){r.on=!r.on;r.last='';commit()}break}
+    case 'rmdel':{data.settings.reminders=(data.settings.reminders||[]).filter(x=>x.id!==el.dataset.id);commit();break}
+    case 'rmtest':{const r=remBy(el.dataset.id);if(r)fireRem(r,true);break}
     case 'cfold':{const {id,cf}=pend;closeConflict();saveTask(id,true);taskSheet(cf[0].id);toast('Verschiebe jetzt „'+cf[0].title+'“');break}
     case 'cfnew':{
       const {id,v}=pend;let start=toMin(v.time),g=0,c;
