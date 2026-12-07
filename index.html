@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Todolist</title><meta name="app-build" content="202612072015"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
+<title>Todolist</title><meta name="app-build" content="202612072019"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -711,6 +711,7 @@ body.vivid .wgb.fr.done .wgfc{background:#fff}
 .kind.on{border-color:var(--accent);background:var(--accent-soft)}
 .sec.today{color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){#alarm{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.18)}}.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+.al.dg{max-height:70vh;overflow:auto;display:block}.al.dg>b{display:block;font-size:15.5px}.dgl{margin:8px 0 6px;display:flex;flex-direction:column;gap:2px}.dgr{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line)}.dgr:last-child{border:0}.dgc{flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid var(--c);background:none;padding:0;position:relative}.dgt{flex:1;min-width:0;font-weight:600;font-size:14.5px}.dgm{font-size:12.5px;color:var(--muted)}.dgp{font-size:11.5px;font-weight:700;width:20px;text-align:right}.dgr.ok .dgt{text-decoration:line-through;opacity:.5}.dgr.ok .dgc{background:var(--c)}
 .cfcut{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.cfcut span{flex:1 1 100%;font-size:13.5px;color:var(--muted)}.cfcut .in{flex:1;min-width:0}.rmc{margin-bottom:12px}.rmh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rmh .in{width:auto;flex:1;min-width:90px}.rmd{display:flex;gap:6px;margin:10px 0 0;flex-wrap:wrap}.rmd button{min-width:38px;height:34px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px}.rmd button.on{background:var(--accent);border-color:var(--accent);color:#fff}.rmoff{opacity:.55}.rmt{position:relative;width:46px;height:28px;border-radius:14px;border:0;background:var(--line);flex:none}.rmt:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .18s}.rmt.on{background:var(--accent)}.rmt.on:after{left:21px}
 </style>
 </head>
@@ -6442,7 +6443,7 @@ function askConflict(id,cf,v){
   const w=document.createElement('div');w.id='conf';w.className='scrim';w.style.zIndex=60;
   const list=cf.map(x=>`„${esc(x.title)}“ (${x.time}–${fromMin(toMin(x.time)+(x.dur||30))})`).join(', ');
   w.innerHTML=`<div class="sheet"><div class="xrow"><button type="button" class="xb" data-act="cfback" aria-label="Schließen">${I.x}</button></div><h2>Zeitlich überschnitten</h2><p style="margin:0 0 14px;color:var(--muted)">${esc(longDate(v.due))}: Der Eintrag (${v.time}–${fromMin(toMin(v.time)+v.dur)}) liegt zur gleichen Zeit wie ${list}. Möchtest du etwas verschieben?</p>
-  <div class="actions" style="flex-direction:column"><button class="btn pri" data-act="cfnew">Neuen Eintrag danach legen</button>${cf.every(x=>toMin(x.time)<toMin(v.time)-4)?`<div class="cfcut"><span>„${esc(cf[0].title)}“ kürzen bis</span><input type="time" id="cf-cut" class="in" value="${v.time}" step="300"><button class="btn" data-act="cfcut">Kürzen</button></div>`:''}<button class="btn" data-act="cfold">Bestehenden „${esc(cf[0].title)}“ verschieben</button><button class="btn" data-act="cfforce">Trotzdem überlappend speichern</button><button class="btn" data-act="cfback">Zurück</button></div></div>`;
+  <div class="actions" style="flex-direction:column"><button class="btn pri" data-act="cfnew">Neuen Eintrag danach legen</button>${cf.every(x=>toMin(x.time)<toMin(v.time)-4)?`<div class="cfcut"><span>„${esc(cf[0].title)}“ kürzen bis</span><input type="text" inputmode="numeric" maxlength="5" id="cf-cut" class="in" value="${v.time}" placeholder="15:30" aria-label="Uhrzeit (24 Stunden)"><button class="btn" data-act="cfcut">Kürzen</button></div>`:''}<button class="btn" data-act="cfold">Bestehenden „${esc(cf[0].title)}“ verschieben</button><button class="btn" data-act="cfforce">Trotzdem überlappend speichern</button><button class="btn" data-act="cfback">Zurück</button></div></div>`;
   document.body.appendChild(w);
 }
 function closeConflict(){const w=$('#conf');if(w)w.remove()}
@@ -6568,11 +6569,12 @@ function sysNotify(title,body){
     else if(window.Notification&&Notification.permission==='granted')new Notification(title,{body});
   }catch(e){}
 }
-function fire(title,body,taskId,type){
+function fire(title,body,taskId,type,items){
   logNotif(title,body,taskId,type);
   if(type==='alarm'){alarm(title,body,taskId);return}
-  const el=document.createElement('div');el.className='al';
-  el.innerHTML=`<b>${esc(title)}</b><span>${esc(body)}</span><div class="alb">${taskId&&!isWk(taskId)?`<button class="pri" data-act="adone" data-id="${taskId}">Erledigt</button><button data-act="asnooze" data-id="${taskId}" data-type="push">+10 Min</button><button data-act="alater" data-id="${taskId}">Später</button><button data-act="aopen" data-id="${taskId}">Öffnen</button>`:''}<button data-act="aok">OK</button></div>`;
+  const el=document.createElement('div');el.className='al'+(items?' dg':'');
+  if(items)el.innerHTML=`<b>${esc(title)}</b><div class="dgl">${items.map(t=>`<div class="dgr" data-id="${t.id}"><button class="dgc" data-act="dgdone" data-id="${t.id}" style="--c:var(--p${t.prio>=1&&t.prio<=4?t.prio:4})" aria-label="Erledigt"></button><span class="dgt">${esc(t.title)}</span>${t.time?`<span class="dgm">${t.time}</span>`:''}<span class="dgp" style="color:var(--p${t.prio>=1&&t.prio<=4?t.prio:4})">${t.prio>=1&&t.prio<=3?'P'+t.prio:''}</span></div>`).join('')}</div><div class="alb"><button data-act="aok">Schließen</button></div>`;
+  else el.innerHTML=`<b>${esc(title)}</b><span>${esc(body)}</span><div class="alb">${taskId&&!isWk(taskId)?`<button class="pri" data-act="adone" data-id="${taskId}">Erledigt</button><button data-act="asnooze" data-id="${taskId}" data-type="push">+10 Min</button><button data-act="alater" data-id="${taskId}">Später</button><button data-act="aopen" data-id="${taskId}">Öffnen</button>`:''}<button data-act="aok">OK</button></div>`;
   {const box=$('#alerts');[...box.children].filter(x=>x.firstChild&&x.firstChild.textContent===title&&x.querySelector('span')&&x.querySelector('span').textContent===body).forEach(x=>x.remove());while(box.children.length>=4)box.firstChild.remove();box.appendChild(el)}
   beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
   sysNotify(title,body);
@@ -6659,6 +6661,7 @@ function vStats(){
   h+=doneCard();
   return h;
 }
+const parseHM=v=>{const m=/^\s*(\d{1,2})(?:\s*[:.hH]?\s*(\d{2}))?\s*$/.exec(String(v||''));if(!m)return null;const h=+m[1],mi=m[2]?+m[2]:0;return h<24&&mi<60?pad(h)+':'+pad(mi):null};
 const remBy=id=>(data.settings.reminders||[]).find(r=>r.id===id);
 function freeSlot(t){
   const dur=t.dur||30,n=new Date(),nowMin=n.getHours()*60+n.getMinutes();
@@ -6674,12 +6677,12 @@ function fireRem(r,test){
   if(r.kind==='text'){title=r.text||'Erinnerung';body='Erinnerung'}
   else{
     const dd=r.kind==='tomorrow'?addDays(td,1):td;
-    items=(r.kind==='tomorrow'?on(dd).filter(t=>!t.done):data.tasks.filter(t=>!t.done&&!isWeek(t)&&t.due&&t.due<=td)).slice().sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+    items=(r.kind==='tomorrow'?on(dd).filter(t=>!t.done):data.tasks.filter(t=>!t.done&&!isWeek(t)&&t.due&&t.due<=td)).slice().sort((a,b)=>((a.prio||4)-(b.prio||4))||(a.time||'99').localeCompare(b.time||'99'));
     if(!items.length){if(test)toast(r.kind==='tomorrow'?'Für morgen ist nichts eingetragen':'Heute ist nichts mehr offen');return}
     title=r.kind==='tomorrow'?'Morgen ('+items.length+')':'Heute noch offen ('+items.length+')';
-    body=items.slice(0,8).map(t=>(t.time?t.time+' ':'')+t.title).join(' · ')+(items.length>8?' · …':'');
+    body=items.slice(0,40).map(t=>(t.time?t.time+' ':'')+t.title).join(' · ')+(items.length>8?' · …':'');
   }
-  fire(title,body,null,r.type);
+  fire(title,body,null,r.type,r.kind==='text'?null:items);
 }
 const remSeen=(id,v)=>{try{const k='rem_seen_'+id;if(v){localStorage.setItem(k,v);return v}return localStorage.getItem(k)||''}catch(e){return remMem[id]||''}};const remMem={};
 function checkRecurring(){
@@ -6698,7 +6701,7 @@ function vReminders(){
   if(!rs.length)h+='<div class="card"><b>Noch keine Erinnerung</b><p style="margin-top:2px">Wähle unten eine Vorlage, zum Beispiel „Abends offene Aufgaben“: Jeden Abend um 21:00 Uhr siehst du alles, was heute noch offen ist.</p></div>';
   h+=rs.map(r=>`<div class="card rmc ${r.on?'':'rmoff'}"><div class="rmh">
     <select class="in rk" data-rid="${r.id}" data-f="kind"><option value="today"${r.kind==='today'?' selected':''}>Offene Aufgaben heute</option><option value="tomorrow"${r.kind==='tomorrow'?' selected':''}>Übersicht für morgen</option><option value="text"${r.kind==='text'?' selected':''}>Eigener Text</option></select>
-    <input type="time" class="in rk" data-rid="${r.id}" data-f="time" value="${esc(r.time)}">
+    <input type="text" inputmode="numeric" maxlength="5" class="in rk" data-rid="${r.id}" data-f="time" value="${esc(r.time)}" placeholder="21:00" aria-label="Uhrzeit (24 Stunden)" style="max-width:110px;text-align:center">
     <button class="rmt ${r.on?'on':''}" data-act="remon" data-id="${r.id}" aria-label="An oder aus" aria-pressed="${!!r.on}"></button></div>
     ${r.kind==='text'?`<input class="in rk" data-rid="${r.id}" data-f="text" value="${esc(r.text||'')}" placeholder="Text der Erinnerung" style="margin-top:10px">`:''}
     <div class="rmd">${DN.map(([d,l])=>`<button class="${r.days.includes(d)?'on':''}" data-act="remday" data-id="${r.id}" data-d="${d}">${l}</button>`).join('')}</div>
@@ -6709,7 +6712,7 @@ function vReminders(){
   return h;
 }
 document.addEventListener('change',e=>{const el=e.target.closest&&e.target.closest('.rk');if(!el)return;const r=remBy(el.dataset.rid);if(!r)return;
-  const f=el.dataset.f,v=el.value;if(f==='time'&&!/^\d{1,2}:\d{2}$/.test(v))return;r[f]=v;if(f==='time'||f==='kind')r.last='';commit()});
+  let f=el.dataset.f,v=el.value;if(f==='time'){v=parseHM(v);if(!v){toast('Bitte Uhrzeit wie 21:00 eingeben');el.value=r.time;return}}r[f]=v;if(f==='time'||f==='kind')r.last='';commit()});
 function vSettings(){
   const st=data.settings,seg=(k,opts,cur)=>`<div class="seg" style="margin:4px 0 8px">${opts.map(([v,l])=>`<button data-act="sdef" data-k="${k}" data-v="${v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div>`;
   let h='';
@@ -7033,8 +7036,8 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'cfback':closeConflict();break;
     case 'cfforce':{const id=pend.id;closeConflict();saveTask(id,true);break}
-    case 'cfcut':{const {id,cf,v}=pend;const cv=($('#cf-cut')||{}).value||'';
-      if(!/^\d{1,2}:\d{2}$/.test(cv)){toast('Bitte eine Uhrzeit wählen');break}
+    case 'cfcut':{const {id,cf,v}=pend;const cv=parseHM(($('#cf-cut')||{}).value);
+      if(!cv){toast('Bitte Uhrzeit wie 15:30 eingeben');break}
       const cut=toMin(cv);
       if(cut>toMin(v.time)){toast('Die Zeit muss vor '+v.time+' Uhr liegen');break}
       if(cf.some(x=>cut<=toMin(x.time)+4)){toast('Zu früh: „'+cf[0].title+'“ würde kaum Zeit behalten');break}
@@ -7082,6 +7085,8 @@ document.addEventListener('click',e=>{
     case 'remtype':{const r=el.closest('.remrow'),a=r.dataset.type!=='alarm';r.dataset.type=el.dataset.type=a?'alarm':'push';el.textContent=a?'Wecker':'Push';break}
     case 'aok':el.closest('.al,.alc').remove();break;
     case 'aopen':{const c=el.closest('.al,.alc');c.remove();taskSheet(el.dataset.id);break}
+    case 'dgdone':{const r=el.closest('.dgr'),al=el.closest('.al');toggle(el.dataset.id);const t=data.tasks.find(y=>y.id===el.dataset.id);if(r)r.classList.toggle('ok',!t||!!t.done);
+      if(al&&!al.querySelector('.dgr:not(.ok)'))setTimeout(()=>{al.remove()},700);break}
     case 'adone':{el.closest('.al,.alc').remove();toggle(el.dataset.id);break}
     case 'asnooze':{const c=el.closest('.al,.alc');data.snoozes.push({taskId:el.dataset.id,at:Date.now()+10*60000,type:el.dataset.type});save();c.remove();toast('Erinnerung in 10 Minuten');break}
     case 'sbtoggle':data.settings.sbc=!data.settings.sbc;save();render();break;
