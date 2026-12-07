@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Aufgaben</title><meta name="app-build" content="202612071616"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
+<title>Aufgaben</title><meta name="app-build" content="202612071619"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -380,6 +380,8 @@ body.drawer #sbscrim{opacity:1;pointer-events:auto}
 .tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:22px}
 .tabs button svg{width:24px;height:24px}}
 .sbclose{display:none}.mhide{}
+@keyframes swl{from{transform:translateX(38px);opacity:.2}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-38px);opacity:.2}to{transform:none;opacity:1}}
+#app.swl{animation:swl .28s ease}#app.swr{animation:swr .28s ease}
 @media (max-width:779px){.mhide{display:none}
 #sb{left:0;top:0;right:0;bottom:0;width:auto;border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(100%)}
 #sbscrim{display:none!important}
@@ -6769,6 +6771,16 @@ document.addEventListener('scroll',e=>{const w=e.target;if(!(w&&w.classList&&w.c
     if(w.scrollLeft+w.clientWidth>w.scrollWidth-cw*8&&(S.upDays||70)<364){S.upDays=(S.upDays||70)+28;render()}
   }},true);
 let rz=null;
+let sw0=null;
+document.addEventListener('touchstart',e=>{sw0=null;if(e.touches.length!==1||innerWidth>=780||S.tab!=='today'||S.q.trim()||document.body.classList.contains('drawer'))return;
+  const t=e.target;if(t.closest&&t.closest('input,textarea,select,.wgs,.rsz,#layer,.scrim,.sheet,.dg .mv'))return;
+  sw0={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
+document.addEventListener('touchend',e=>{const a=sw0;sw0=null;if(!a||(typeof mv!=='undefined'&&mv&&mv.active)||rz)return;
+  const c=e.changedTouches[0],dx=c.clientX-a.x,dy=c.clientY-a.y;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-a.t>700||(window.getSelection&&String(window.getSelection()).length))return;
+  if(S.tab!=='today')return;
+  S.day=addDays(S.day,dx<0?1:-1);S.swd=dx<0?'l':'r';render();
+  const ap=$('#app');if(ap){ap.classList.remove('swl','swr');void ap.offsetWidth;ap.classList.add(dx<0?'swl':'swr');setTimeout(()=>ap.classList.remove('swl','swr'),320)}},{passive:true});
 function applySel(){document.querySelectorAll('.wgb.sel').forEach(x=>x.classList.remove('sel'));if(!S.selB)return;const b=[...document.querySelectorAll('.wgb[data-id]')].find(x=>(x.dataset.key||x.dataset.id)===S.selB);if(b)b.classList.add('sel')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.wgb[data-id]');S.selB=b?(b.dataset.key||b.dataset.id):null;applySel()});
 document.addEventListener('pointerdown',e=>{
