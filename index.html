@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Aufgaben</title><meta name="app-build" content="202612071556"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
+<title>Aufgaben</title><meta name="app-build" content="202612071600"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -359,6 +359,24 @@ body.projw .btnlink{margin-top:20px}
 .wgb .wgt2,.wgb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .wgb{white-space:nowrap}
 .wgb[data-tier="0"]>*:not(.rsz){display:none}
+.sghero{display:flex;align-items:center;gap:14px;margin:14px 0 6px;padding:16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--surface));border:1px solid var(--line)}
+.sghero b{display:block;font-size:18px}.sghero small{color:var(--muted);font-size:13px}
+.sglist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.sg{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:box-shadow .2s}
+.sg.open{box-shadow:0 6px 22px rgba(0,0,0,.10);border-color:color-mix(in srgb,var(--gc) 40%,var(--line))}
+.sgh{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;text-align:left}
+.sgi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--gc);box-shadow:0 3px 8px color-mix(in srgb,var(--gc) 45%,transparent)}
+.sgt{flex:1;min-width:0}.sgt b{display:block;font-size:16px}.sgt small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.sgc{flex:none;color:var(--muted);transition:transform .2s}.sg.open .sgc{transform:rotate(90deg)}
+.sgb{display:none;padding:2px 14px 14px;border-top:1px solid var(--line)}.sg.open .sgb{display:block}
+.sgb .card{border:0;background:transparent;box-shadow:none;padding:12px 2px 6px;margin:0;border-top:1px dashed var(--line);border-radius:0}
+.sgb .card:first-child{border-top:0}
+.prl .prow{padding:12px 4px}.prl .prow>span:nth-child(2){flex:1}
+.mobonly{display:none}
+@media (max-width:779px){.mobonly{display:block}.fab{display:none}
+.tabs button.plus{flex:none;width:60px;margin-top:-22px;padding:0;gap:0}
+.tabs button.plus span{width:54px;height:54px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 50%,transparent);border:3px solid var(--bg)}
+.tabs button.plus:active span{transform:scale(.94)}}
 .wgb .wgk{width:100%;box-sizing:border-box;justify-content:flex-start;text-align:left}
 .wgb .wgkt{flex:1;text-align:left}
 .wgb.fr,.wgb.fr .wgt2,.wgb.fr small{text-align:left}
@@ -6097,12 +6115,14 @@ function render(){
   {const w=$('.wgs');if(w){fixWg(w);const lo=+w.dataset.lo;if(S.wgSt==null)S.wgSt=0;w.scrollTop=S.wgSt;w.scrollLeft=S.wgSl||0;fitGrid()}else if($('.dg'))fitDay()}
   try{fitBot()}catch(e){}
   if(document.querySelector('.dg'))fitGrid();
-  const T=[['today','Heute',I.today],['up','Demnächst',I.up],['cal','Kalender',I.cal],['proj','Projekte',I.proj],['set','Einstellungen',I.gear.replace('width="18" height="18"','width="24" height="24"')]];
+  const T=[['today','Heute',I.today],['up','Demnächst',I.up],['cal','Kalender',I.cal],['set','Einstellungen',I.gear.replace('width="18" height="18"','width="24" height="24"')]];
   {const ub=$('#undobtn');ub.innerHTML=I.undo;ub.hidden=!undoSt.length}
   $('#bellbtn').innerHTML=bellHtml();renderNotifs();
   $('.sqi').innerHTML=I.search;$('#gsx').innerHTML=I.x;
   $('#sb').innerHTML=sbHtml();$('#sbopen').innerHTML=I.side;document.body.classList.toggle('sbc',!!data.settings.sbc);
-  $('#tabs').innerHTML=T.map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${i}${l}</button>`).join('');
+  {const tb=T.map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${i}${l}</button>`);
+   tb.splice(2,0,`<button class="plus" type="button" data-act="tabplus" aria-label="Neue Aufgabe oder Termin"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`);
+   $('#tabs').innerHTML=tb.join('')}
 }
 const commit=()=>{
   const prev=lastSnap;save();
@@ -6577,8 +6597,8 @@ function vStats(){
 }
 function vSettings(){
   const st=data.settings,seg=(k,opts,cur)=>`<div class="seg" style="margin:4px 0 8px">${opts.map(([v,l])=>`<button data-act="sdef" data-k="${k}" data-v="${v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div>`;
-  let h=head('Einstellungen','Hier stellst du die App ein');
-  h+=`<div class="card" id="profilcard"><b>Profil</b><p style="margin-top:2px">Dein Name und deine Farbe erscheinen unten links in der Seitenleiste.</p>
+  let h='';
+  h+=`@@G:profil@@<div class="card" id="profilcard"><b>Profil</b><p style="margin-top:2px">Dein Name und deine Farbe erscheinen unten links in der Seitenleiste.</p>
     <div style="display:flex;align-items:center;gap:14px;margin-top:12px">${avatar(56)}<div class="f" style="flex:1;margin:0"><label for="pf-name">Name</label><input id="pf-name" class="in" value="${esc(st.name||'')}" placeholder="Dein Name" autocomplete="off" maxlength="40"></div></div>
     <div class="lbl" style="margin-top:14px">Farbe</div><div class="swatches" style="margin-top:8px"><button type="button" class="sw ${!st.avcolor?'on':''}" data-act="avc" data-c="" style="background:var(--accent)" aria-label="Akzentfarbe"></button>${COLORS.map(c=>`<button type="button" class="sw ${st.avcolor===c?'on':''}" data-act="avc" data-c="${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join('')}</div></div>
   <div class="card" id="acccard"><b>Konto</b>${SESS?`<p style="margin-top:2px">Angemeldet als <b>${esc(SESS.name)}</b>. Alle deine Daten sind mit deinem Passwort verschlüsselt.</p>
@@ -6586,13 +6606,12 @@ function vSettings(){
     <div class="accrow">${SESS.cloud?'<button type="button" class="accbtn" data-act="accsync">Jetzt synchronisieren</button>':''}<button type="button" class="accbtn" data-act="accout">Abmelden</button><button type="button" class="accbtn" data-act="accnew">Weiteres Konto</button><button type="button" class="accbtn" data-act="accpw">Passwort ändern</button><button type="button" class="accbtn red" data-act="accdel">Konto löschen</button></div>`:''}
     <div class="accrow"><button type="button" class="accbtn" data-act="acccfg">Cloud-Server ${cloudOn()?'ändern':'einrichten'}</button></div>
     <p class="sub" style="margin:10px 0 0;font-size:12.5px">${SESS&&SESS.cloud?'Dein Konto ist in der Cloud gespeichert: Du kannst dich auf mehreren Geräten anmelden und Projekte teilen.':'Dieses Konto gilt nur auf diesem Gerät.'}</p></div>
-  <div class="card"><b>Design</b><p style="margin-top:2px">Wähle eine Farbwelt und ob hell oder dunkel.</p>
+  @@G:design@@<div class="card"><b>Design</b><p style="margin-top:2px">Wähle eine Farbwelt und ob hell oder dunkel.</p>
     <div class="lbl" style="margin-top:10px">Modus</div>${seg('mode',[['system','Automatisch'],['light','Hell'],['dark','Dunkel']],st.mode||'system')}
     <div class="lbl">Farbstil</div>${seg('style',[['vivid','Lebendig'],['calm','Dezent']],st.style||'vivid')}
     <div class="lbl">Farbwelt</div><div class="dzs">${Object.entries(THEMES).map(([k,t])=>{const pal=themeDark()?t.d:t.l;return `<button class="dz ${(st.design||'klar')===k?'on':''}" data-act="sdesign" data-v="${k}"><span class="dzp" style="background:${pal.bg};border-color:${pal.line}"><i style="background:${pal.surface};box-shadow:0 0 0 1px ${pal.line}"></i><i style="background:${pal.accent};width:14px;flex:none"></i><i style="background:${pal.termin};width:14px;flex:none"></i></span><span class="dzn">${t.n}</span></button>`}).join('')}</div></div>
   `;
-  h+=settingsCard();
-  h+=`<div class="card"><b>Standardansichten</b><p style="margin-top:2px">Diese Ansicht erscheint zuerst, wenn du den Tab öffnest.</p>
+  h+=`@@G:view@@<div class="card"><b>Standardansichten</b><p style="margin-top:2px">Diese Ansicht erscheint zuerst, wenn du den Tab öffnest.</p>
     <div class="lbl" style="margin-top:10px">Heute</div>${seg('defHeute',[['plan','Tagesablauf'],['list','Liste']],st.defHeute||'plan')}
     <div class="lbl">Demnächst</div>${seg('defUp',[['week','Wochenübersicht'],['list','Liste']],st.defUp||'week')}
     <div class="lbl">Kalender</div>${seg('defCal',[['plan','Tagesablauf'],['list','Liste']],st.defCal||'plan')}</div>`;
@@ -6601,10 +6620,31 @@ function vSettings(){
     ${data.log.some(e=>e.ex)?'<div class="setrow" style="margin-top:8px"><span>Beispieldaten in der Statistik</span><button class="btn" data-act="exdel">Entfernen</button></div>':''}</div>
   <div class="card"><b>Neue Einträge</b><p style="margin-top:2px">Dauer, wenn du in den Tagesablauf oder die Wochenübersicht tippst.</p>
     <div class="chips" style="justify-content:flex-start;margin:10px 0 0">${[15,30,45,60,90,120].map(m=>`<button class="chip ${(st.dur||60)===m?'on':''}" data-act="sdur" data-v="${m}">${durTxt(m)}</button>`).join('')}</div></div>`;
-  h+=`<div class="card"><b>Daten sichern und übertragen</b><p style="margin-top:2px">Kopiere alle Daten als Text und füge sie in einer anderen Installation der App ein. Beim Importieren werden alle Daten in dieser App ersetzt.</p>
+  h+='@@G:notif@@'+settingsCard();
+  h+=`@@G:proj@@<div class="card"><div class="prl">${data.projects.map(p=>`<button class="prow" data-act="proj" data-id="${p.id}">${pdot(p)}<span>${esc(p.name)}${p.kind==='week'?' <span class="sub">· Wochenübersicht</span>':''}</span><span class="cnt">${open().filter(t=>t.project===p.id&&!isWeek(t)).length||''}</span></button>`).join('')}</div><div class="actions" style="margin-top:12px"><button class="btn pri" data-act="projnew">Neues Projekt</button></div></div>`;
+  h+=`@@G:data@@<div class="card"><b>Daten sichern und übertragen</b><p style="margin-top:2px">Kopiere alle Daten als Text und füge sie in einer anderen Installation der App ein. Beim Importieren werden alle Daten in dieser App ersetzt.</p>
     <textarea id="imp" class="in" rows="3" placeholder="Hier den kopierten Text einfügen" style="margin-top:10px"></textarea>
     <div class="actions" style="margin-top:8px"><button class="btn" data-act="dexp">Daten kopieren</button><button class="btn" data-act="dfile">Datei wählen</button><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" style="display:none"><button class="btn pri" data-act="dimp">Importieren</button></div></div>`;
-  return h;
+  h+=`@@G:app@@<div class="card"><div class="setrow"><span>Neueste Version laden<br><small class="sub" id="updmsg">Nach neuen Änderungen suchen</small></span><button class="btn" id="updbtn" data-act="updchk">Nach Updates suchen</button></div>
+    <p>Neue Versionen kommen automatisch, sobald du die App öffnest. Hier kannst du sofort danach suchen.</p></div>`;
+  return head('Einstellungen','Alles an einem Ort, nach Themen sortiert')+settingsGroups(h);
+}
+const SG=[
+ ['profil','Profil und Konto','Name, Farbe, Anmeldung, Cloud','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>','#4f7cff'],
+ ['design','Aussehen','Hell oder dunkel, Farbwelt, Farbstil','<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21c-1.5 0-2-1.2-1.3-2.4.7-1.2 0-2.6-1.5-2.6"/>','#e8590c'],
+ ['view','Ansichten und Planung','Startansichten, Wochenziel, Standarddauer','<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--surface)"/><circle cx="15" cy="12" r="2" fill="var(--surface)"/><circle cx="8" cy="18" r="2" fill="var(--surface)"/>','#2f9e44'],
+ ['notif','Mitteilungen und Assistent','Push, Wecker, Ton, Roboter','<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>','#d6336c'],
+ ['proj','Projekte','Alle Projekte ansehen und neu anlegen','<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>','#f08c00'],
+ ['data','Daten und Sicherung','Kopieren, Datei importieren, übertragen','<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>','#7048e8'],
+ ['app','App und Updates','Version prüfen, neueste Version laden','<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>','#1098ad']
+];
+function settingsGroups(h){
+  const parts=h.split(/@@G:(\w+)@@/),body={};for(let i=1;i<parts.length;i+=2)body[parts[i]]=(body[parts[i]]||'')+parts[i+1];
+  const nm=esc((data.settings.name||(SESS&&SESS.name)||'Mein Profil'));
+  let o=`<div class="sghero">${avatar(52)}<div><b>${nm}</b><small>${SESS?'Angemeldet als '+esc(SESS.name):'Lokales Profil'}</small></div></div><div class="sglist">`;
+  SG.forEach(([id,t,sub,svg,col])=>{const op=S.setOpen===id;
+    o+=`<section class="sg ${op?'open':''} ${id==='proj'?'mobonly':''}" style="--gc:${col}"><button type="button" class="sgh" data-act="sgtog" data-g="${id}" aria-expanded="${op}"><span class="sgi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></span><span class="sgt"><b>${t}</b><small>${sub}</small></span><svg class="sgc" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="sgb">${body[id]||''}</div></section>`});
+  return o+'</div>';
 }
 function settingsCard(){
   const ns=!('Notification' in window)?'na':Notification.permission;
@@ -6613,7 +6653,6 @@ function settingsCard(){
   <div class="setrow"><span>Systemmeldungen</span>${ns==='default'?'<button class="btn" data-act="tnotify">Erlauben</button>':`<span class="sub">${ns==='granted'?'Erlaubt':ns==='denied'?'Blockiert':'Nicht verfügbar'}</span>`}</div>
   ${window.nativeApp&&window.nativeApp.setAutostart?`<div class="setrow"><span>Mit dem Rechner starten</span><button class="btn" data-act="tauto">${S.auto?'An':'Aus'}</button></div>`:''}
   <div class="setrow"><span>Assistent (Roboter links unten)</span><button class="btn" data-act="tbot">${data.settings.bot===false?'Aus':'An'}</button></div>
-  <div class="setrow"><span>App-Version<br><small class="sub" id="updmsg">Nach neuen Änderungen suchen</small></span><button class="btn" id="updbtn" data-act="updchk">Nach Updates suchen</button></div>
   <div class="setrow"><span>Push testen</span><button class="btn" data-act="ttest" data-type="push">Test</button></div>
   <div class="setrow"><span>Wecker testen</span><button class="btn" data-act="ttest" data-type="alarm">Test</button></div>
   ${window.nativeApp&&window.nativeApp.setAutostart?'<p>Das Programm läuft im Hintergrund weiter, auch wenn du das Fenster schließt (Symbol neben der Uhr). Mit „Mit dem Rechner starten“ meldet es sich auch nach einem Neustart, ohne dass du es öffnest. Beenden über Rechtsklick auf das Symbol.</p>':''}
@@ -6937,6 +6976,8 @@ document.addEventListener('click',e=>{
         else{if(msg)msg.textContent='Du hast die neueste Version.'}
       }catch(x){if(msg)msg.textContent='Prüfen nicht möglich. Du kannst trotzdem neu laden.';bt.textContent='Neu laden';bt.dataset.mode='install'}
       bt.disabled=false})();break}
+    case 'sgtog':{S.setOpen=S.setOpen===el.dataset.g?null:el.dataset.g;render();const b=document.querySelector('.sg.open');if(b)setTimeout(()=>b.scrollIntoView({block:'nearest',behavior:'smooth'}),30);break}
+    case 'tabplus':$('#fab').click();break
     case 'texp':{const k=el.dataset.key||id;S.tOpen[k]=!S.tOpen[k];render();break}
     case 'close':closeSheet();break;
     case 'savetask':saveTask(id||null);break;
