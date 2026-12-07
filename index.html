@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Todolist</title><meta name="app-build" content="202612072011"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
+<title>Todolist</title><meta name="app-build" content="202612072015"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -6573,7 +6573,7 @@ function fire(title,body,taskId,type){
   if(type==='alarm'){alarm(title,body,taskId);return}
   const el=document.createElement('div');el.className='al';
   el.innerHTML=`<b>${esc(title)}</b><span>${esc(body)}</span><div class="alb">${taskId&&!isWk(taskId)?`<button class="pri" data-act="adone" data-id="${taskId}">Erledigt</button><button data-act="asnooze" data-id="${taskId}" data-type="push">+10 Min</button><button data-act="alater" data-id="${taskId}">Später</button><button data-act="aopen" data-id="${taskId}">Öffnen</button>`:''}<button data-act="aok">OK</button></div>`;
-  $('#alerts').appendChild(el);
+  {const box=$('#alerts');[...box.children].filter(x=>x.firstChild&&x.firstChild.textContent===title&&x.querySelector('span')&&x.querySelector('span').textContent===body).forEach(x=>x.remove());while(box.children.length>=4)box.firstChild.remove();box.appendChild(el)}
   beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
   sysNotify(title,body);
 }
@@ -6589,7 +6589,7 @@ function alarm(title,body,taskId){
   const el=document.createElement('div');el.className='alc';
   const n=new Date();
   el.innerHTML=`<div class="lbl">Dringende Erinnerung · ${pad(n.getHours())}:${pad(n.getMinutes())}</div><b>${esc(title)}</b><span>${esc(body)}</span><div class="alb">${taskId&&!isWk(taskId)?`<button class="pri" data-act="adone" data-id="${taskId}">✓ Als erledigt markieren</button><button data-act="alater" data-id="${taskId}">Später</button>`:'<button class="pri" data-act="aok">OK</button>'}</div>`;
-  $('#alarm').appendChild(el);
+  {const box=$('#alarm');[...box.children].filter(x=>x.querySelector('b')&&x.querySelector('b').textContent===title).forEach(x=>x.remove());while(box.children.length>=3)box.firstChild.remove();box.appendChild(el)}
   alarmBeep();
   if(!alarmT)alarmT=setInterval(()=>{if(!document.querySelector('.alc')){clearInterval(alarmT);alarmT=null;try{lock&&lock.release()}catch(e){}lock=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}return}alarmBeep()},1300);
   try{if(navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(l=>{lock=l;l.addEventListener('release',()=>{lock=null})}).catch(()=>{})}catch(e){}
@@ -6681,13 +6681,14 @@ function fireRem(r,test){
   }
   fire(title,body,null,r.type);
 }
+const remSeen=(id,v)=>{try{const k='rem_seen_'+id;if(v){localStorage.setItem(k,v);return v}return localStorage.getItem(k)||''}catch(e){return remMem[id]||''}};const remMem={};
 function checkRecurring(){
   const rs=data.settings.reminders;if(!rs||!rs.length)return false;
   const n=new Date(),td=today();let ch=false;
   rs.forEach(r=>{
-    if(!r.on||r.last===td||!r.days.includes(n.getDay()))return;
+    if(!r.on||r.last===td||remSeen(r.id)===td||!r.days.includes(n.getDay()))return;
     const at=new Date(n.getFullYear(),n.getMonth(),n.getDate(),...r.time.split(':').map(Number)).getTime();
-    if(Date.now()>=at&&Date.now()-at<12*36e5){r.last=td;ch=true;fireRem(r)}
+    if(Date.now()>=at&&Date.now()-at<12*36e5){r.last=td;remSeen(r.id,td);ch=true;fireRem(r)}
   });
   return ch;
 }
