@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Todolist</title><meta name="app-build" content="202612072058"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
+<title>Todolist</title><meta name="app-build" content="202612072102"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -6841,7 +6841,7 @@ function fitDay(){
     const sc=g.closest('.tside,.mc-right'),gr=g.getBoundingClientRect();
     let avail;
     if(sc&&getComputedStyle(sc).overflowY!=='visible'){avail=sc.clientHeight-(gr.top-sc.getBoundingClientRect().top+sc.scrollTop)-70}
-    else avail=window.innerHeight-(gr.top+window.scrollY)-16;
+    else avail=innerWidth<780?window.innerHeight-120:window.innerHeight-gr.top-16;
     DAYH=Math.max(11,Math.min(80,avail/24));
     g.style.setProperty('--hpx','calc('+DAYH+'px*var(--z,1))');
     if(innerWidth<780&&Math.abs(DAYH-(S.dayLay||52))>2&&!S.q.trim()){S.dayLay=DAYH;setTimeout(render,0)}
