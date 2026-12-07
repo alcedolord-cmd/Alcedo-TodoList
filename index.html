@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Todolist</title><meta name="app-build" content="202612072023"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
+<title>Todolist</title><meta name="app-build" content="202612072030"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -6180,13 +6180,13 @@ function render(){
   $('.sqi').innerHTML=I.search;$('#gsx').innerHTML=I.x;
   $('#sb').innerHTML=sbHtml();$('#sbopen').innerHTML=I.side;document.body.classList.toggle('sbc',!!data.settings.sbc);
   {const sv=p=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,
-   td=S.tab==='today'&&!S.q.trim(),dr=document.body.classList.contains('drawer');
+   dr=document.body.classList.contains('drawer'),td=S.tab==='today'&&!S.q.trim()&&!dr;
    const tb=[
     `<button class="${td&&S.mode==='list'?'on':''}" data-act="mtab" data-m="list">${sv('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/>')}To-Dos</button>`,
     `<button class="${td&&S.mode!=='list'?'on':''}" data-act="mtab" data-m="plan">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}Tagesablauf</button>`,
     `<button class="plus" type="button" data-act="tabplus" aria-label="Neue Aufgabe oder Termin"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`,
     `<button type="button" data-act="drawer" class="${dr?'on':''}">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}Durchsuchen</button>`,
-    `<button class="${S.tab==='set'&&!S.q.trim()?'on':''}" data-act="tab" data-v="set">${I.gear.replace('width="18" height="18"','width="24" height="24"')}Einstellungen</button>`];
+    `<button class="${S.tab==='set'&&!S.q.trim()&&!dr?'on':''}" data-act="tab" data-v="set">${I.gear.replace('width="18" height="18"','width="24" height="24"')}Einstellungen</button>`];
    $('#tabs').innerHTML=tb.join('')}
 }
 const commit=()=>{
@@ -7152,7 +7152,7 @@ document.addEventListener('click',e=>{
     case 'tabplus':$('#fab').click();break;
     case 'sbcol':{const g=el.dataset.g,st=data.settings.sbCol=data.settings.sbCol||{};st[g]=!st[g];save();const gr=document.querySelector('.sbgr[data-g="'+g+'"]');if(gr)gr.classList.toggle('col',!!st[g]);const ch=document.querySelector('.sbch[data-g="'+g+'"]');if(ch)ch.classList.toggle('col',!!st[g]);break}
     case 'mtab':{clearSearch();if(S.tab!=='today')S.day=today();S.tab='today';S.mode=el.dataset.m;render();window.scrollTo(0,0);break}
-    case 'drawer':document.body.classList.toggle('drawer');break;
+    case 'drawer':document.body.classList.toggle('drawer');render();break;
     case 'texp':{const k=el.dataset.key||id;S.tOpen[k]=!S.tOpen[k];render();break}
     case 'close':closeSheet();break;
     case 'savetask':saveTask(id||null);break;
