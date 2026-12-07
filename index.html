@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Todolist</title><meta name="app-build" content="202612071631"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
+<title>Todolist</title><meta name="app-build" content="202612071634"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -7049,22 +7049,25 @@ document.addEventListener('click',e=>{
       if(d===T.due){const r=parseRepeat(T.repeat);T.due=r?nextOcc(r,d):d}else T.skip=[...(T.skip||[]),d];
       commit();if(cp)taskSheet(cp.id);else toast('Diesmal ausgelassen');break}
     case 'updchk':{const bt=el,msg=$('#updmsg');
-      if(bt.dataset.mode==='install'){bt.disabled=true;if(msg)msg.textContent='Wird installiert …';try{persist&&persist()}catch(x){}const u=location.href.split('#')[0].replace(/([?&])upd=\d+&?/,'$1').replace(/[?&]$/,'');setTimeout(()=>{location.replace(u+(u.includes('?')?'&':'?')+'upd='+Date.now())},250);break}
+      const isFile=location.protocol==='file:',REMOTE=window.__REMOTE||'https://alcedolord-cmd.github.io/Alcedo-TodoList/index.html';
+      const clean=u=>u.split('#')[0].replace(/([?&])(upd|chk)=\d+&?/g,'$1').replace(/[?&]$/,'');
+      const src=()=>isFile?REMOTE:clean(location.href);
+      if(bt.dataset.mode==='install'){bt.disabled=true;if(msg)msg.textContent='Wird installiert …';
+        (async()=>{try{try{await persist()}catch(x){}
+          const u=src(),r=await fetch(u+(u.includes('?')?'&':'?')+'upd='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();
+          if(isFile){if(t.length<100000||!t.includes('</html>'))throw 0;document.open();document.write(t);document.close()}
+          else location.replace(u+(u.includes('?')?'&':'?')+'upd='+Date.now())
+        }catch(x){if(msg)msg.textContent='Installieren nicht möglich. Bitte die App neu starten.';bt.disabled=false}})();break}
       bt.disabled=true;if(msg)msg.textContent='Suche läuft …';
       (async()=>{try{
         const cur=(document.querySelector('meta[name="app-build"]')||{}).content||'';
-        const r=await fetch(location.href.split('#')[0].replace(/([?&])upd=\d+&?/,'$1').replace(/[?&]$/,'')+(location.search?'&':'?')+'chk='+Date.now(),{cache:'no-store'});
+        const u=src(),r=await fetch(u+(u.includes('?')?'&':'?')+'chk='+Date.now(),{cache:'no-store'});
         if(!r.ok)throw 0;const t=await r.text(),m=t.match(/<meta name="app-build" content="([^"]*)"/);
         if(!m)throw 0;
-        if(m[1]!==cur){if(msg)msg.textContent='Neue Version verfügbar ('+m[1].replace(/^(\d{4})(\d\d)(\d\d).*/,'$3.$2.$1')+')';bt.textContent='Jetzt installieren';bt.dataset.mode='install'}
+        if(m[1]!==cur){if(msg)msg.textContent='Neue Version verfügbar ('+m[1].replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d).*/,'$3.$2.$1 $4:$5')+')';bt.textContent='Jetzt installieren';bt.dataset.mode='install'}
         else{if(msg)msg.textContent='Du hast die neueste Version.'}
       }catch(x){if(msg)msg.textContent='Prüfen nicht möglich. Du kannst trotzdem neu laden.';bt.textContent='Neu laden';bt.dataset.mode='install'}
       bt.disabled=false})();break}
-    case 'sgtog':{S.setOpen=S.setOpen===el.dataset.g?null:el.dataset.g;render();const b=document.querySelector('.sg.open');if(b)setTimeout(()=>b.scrollIntoView({block:'nearest',behavior:'smooth'}),30);break}
-    case 'tabplus':$('#fab').click();break
-    case 'sbcol':{const g=el.dataset.g,st=data.settings.sbCol=data.settings.sbCol||{};st[g]=!st[g];save();const gr=document.querySelector('.sbgr[data-g="'+g+'"]');if(gr)gr.classList.toggle('col',!!st[g]);const ch=document.querySelector('.sbch[data-g="'+g+'"]');if(ch)ch.classList.toggle('col',!!st[g]);break}
-    case 'mtab':{clearSearch();if(S.tab!=='today')S.day=today();S.tab='today';S.mode=el.dataset.m;render();window.scrollTo(0,0);break}
-    case 'drawer':document.body.classList.toggle('drawer');break
     case 'texp':{const k=el.dataset.key||id;S.tOpen[k]=!S.tOpen[k];render();break}
     case 'close':closeSheet();break;
     case 'savetask':saveTask(id||null);break;
