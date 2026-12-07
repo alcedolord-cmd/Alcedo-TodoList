@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Todolist</title><meta name="app-build" content="202612072052"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
+<title>Todolist</title><meta name="app-build" content="202612072058"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -150,6 +150,7 @@ h1{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.02em;text-wrap:balan
 #alerts{position:fixed;left:0;right:0;top:calc(8px + env(safe-area-inset-top,0px));z-index:55;display:flex;flex-direction:column;gap:8px;align-items:center;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none}
 .al{pointer-events:auto;width:100%;max-width:520px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
 .al b{display:block;overflow-wrap:anywhere}.al span{color:var(--muted);font-size:14px}
+.al{position:relative;touch-action:pan-y}.alx{position:absolute;top:6px;right:8px;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;color:var(--muted);display:grid;place-items:center;background:none}.al.dg>b,.al>b{padding-right:30px}
 .alb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .alb button{padding:8px 14px;border-radius:10px;background:var(--surface2);font-weight:600;font-size:14px}
 .alb button.pri{background:var(--accent);color:var(--accent-fg)}
@@ -6445,6 +6446,7 @@ function taskSheet(id,defaults={}){
   hints();
 }
 const conflictsFor=(id,due,time,dur)=>{const a=toMin(time),b=a+dur;return on(due).filter(x=>x.id!==id&&isWeek(x)&&x.time&&(()=>{const xs=toMin(x.time),xe=xs+(x.dur||30);return xs<b&&a<xe})())};
+const NAVLOG=(()=>{try{return JSON.parse(sessionStorage.getItem('navlog')||'[]')}catch(e){return[]}})();
 let pend=null;
 function askConflict(id,cf,v){
   pend={id,cf,v};
@@ -6585,10 +6587,19 @@ function fire(title,body,taskId,type,items){
     const ta=items.filter(t=>!isWeek(t)),te=items.filter(isWeek),both=ta.length&&te.length;
     el.innerHTML=`<b>${esc(title)}</b><div class="dgl">${both?'<div class="dgh">Aufgaben</div>':''}${ta.map(row).join('')}${te.length?`<div class="dgh">Termine</div>`:''}${te.map(row).join('')}</div><div class="alb"><button data-act="aok">Schließen</button></div>`}
   else el.innerHTML=`<b>${esc(title)}</b><span>${esc(body)}</span><div class="alb">${taskId&&!isWk(taskId)?`<button class="pri" data-act="adone" data-id="${taskId}">Erledigt</button><button data-act="asnooze" data-id="${taskId}" data-type="push">+10 Min</button><button data-act="alater" data-id="${taskId}">Später</button><button data-act="aopen" data-id="${taskId}">Öffnen</button>`:''}<button data-act="aok">OK</button></div>`;
-  {const box=$('#alerts');[...box.children].filter(x=>x.firstChild&&x.firstChild.textContent===title&&x.querySelector('span')&&x.querySelector('span').textContent===body).forEach(x=>x.remove());while(box.children.length>=4)box.firstChild.remove();box.appendChild(el)}
+  el.insertAdjacentHTML('afterbegin','<button type="button" class="alx" data-act="aok" aria-label="Schließen">×</button>');
+  setTimeout(()=>{if(el.isConnected){el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>el.remove(),320)}},items?25000:15000);
+  {const box=$('#alerts');[...box.children].filter(x=>x.querySelector('b')&&x.querySelector('b').textContent===title&&x.querySelector('span')&&x.querySelector('span').textContent===body).forEach(x=>x.remove());while(box.children.length>=4)box.firstChild.remove();box.appendChild(el)}
   beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
   sysNotify(title,body);
 }
+document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('#alerts [data-act="aok"]');if(b){const c=b.closest('.al');if(c)setTimeout(()=>c.remove(),30)}});
+(()=>{let sx=0,sy=0,el=null,mv=false;
+  document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#alerts .al');if(!c||e.target.closest('button'))return;el=c;sx=e.clientX;sy=e.clientY;mv=false},true);
+  document.addEventListener('pointermove',e=>{if(!el)return;const dx=e.clientX-sx;if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-sy)){mv=true;el.style.transition='none';el.style.transform='translateX('+dx+'px)';el.style.opacity=String(1-Math.min(1,Math.abs(dx)/260))}},true);
+  const end=e=>{if(!el)return;const c=el,dx=e.clientX-sx;el=null;if(mv&&Math.abs(dx)>80){c.style.transition='transform .2s,opacity .2s';c.style.transform='translateX('+(dx>0?'':'-')+'110%)';c.style.opacity='0';setTimeout(()=>c.remove(),210)}else if(mv){c.style.transition='transform .2s,opacity .2s';c.style.transform='';c.style.opacity=''}};
+  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+})();
 let alarmT=null,lock=null;
 function alarmBeep(){
   if(!ac)return;
@@ -6751,6 +6762,7 @@ function vSettings(){
   <div class="card"><b>Neue Einträge</b><p style="margin-top:2px">Dauer, wenn du in den Tagesablauf oder die Wochenübersicht tippst.</p>
     <div class="chips" style="justify-content:flex-start;margin:10px 0 0">${[15,30,45,60,90,120].map(m=>`<button class="chip ${(st.dur||60)===m?'on':''}" data-act="sdur" data-v="${m}">${durTxt(m)}</button>`).join('')}</div></div>`;
   h+='@@G:notif@@'+settingsCard();
+  h+=`@@G:app@@<div class="card"><b>Diagnose</b><p style="margin-top:2px">Zeigt die letzten Wechsel zwischen Ansichten. Wenn die App von allein springt, kopiere diesen Text und schick ihn mir.</p><textarea class="in" rows="5" readonly style="margin-top:8px;font-size:12px">${esc(NAVLOG.slice(-12).map(x=>x.t+' '+x.a+' '+x.tr+' ('+x.x+','+x.y+') w'+x.w).join('\n')||'Noch keine Wechsel aufgezeichnet.')}</textarea></div>`;
   h+=`@@G:proj@@<div class="card"><div class="prl">${data.projects.filter(p=>p.id!=='inbox'&&p.kind!=='week').map(p=>`<button class="prow" data-act="proj" data-id="${p.id}">${pdot(p)}<span>${esc(p.name)}${p.kind==='week'?' <span class="sub">· Wochenübersicht</span>':''}</span><span class="cnt">${open().filter(t=>t.project===p.id&&!isWeek(t)).length||''}</span></button>`).join('')}</div><div class="actions" style="margin-top:12px"><button class="btn pri" data-act="projnew">Neues Projekt</button></div></div>`;
   h+=`@@G:data@@<div class="card"><b>Daten sichern und übertragen</b><p style="margin-top:2px">Kopiere alle Daten als Text und füge sie in einer anderen Installation der App ein. Beim Importieren werden alle Daten in dieser App ersetzt.</p>
     <textarea id="imp" class="in" rows="3" placeholder="Hier den kopierten Text einfügen" style="margin-top:10px"></textarea>
@@ -6807,7 +6819,7 @@ function fitGrid(){
   fitQ=requestAnimationFrame(()=>{applySel();
     const bl=[...document.querySelectorAll('.wgs .wgb,.dg .wgb')];
     bl.forEach(el=>{el.dataset.tier='';el.style.removeProperty('--fs');el.style.removeProperty('--kfs');const t=el.querySelector('.wgt2'),m=el.querySelector('small');if(t)t.style.fontSize='';if(m)m.style.fontSize='';el.querySelectorAll('.wgk').forEach(k=>{k.style.display=''})});
-    const info=bl.map(el=>{const H=el.classList.contains('open')?999:el.clientHeight;return {el,H,tier:H>=44?3:H>=28?2:H>=12?1:0}});
+    const info=bl.map(el=>{const H=el.classList.contains('open')?999:el.clientHeight;return {el,H,tier:H>=44?3:H>=28?2:H>=9?1:0}});
     info.forEach(i=>{i.el.dataset.tier=i.tier});
     info.forEach(({el,H,tier})=>{
       if(!tier)return;
@@ -6829,7 +6841,7 @@ function fitDay(){
     const sc=g.closest('.tside,.mc-right'),gr=g.getBoundingClientRect();
     let avail;
     if(sc&&getComputedStyle(sc).overflowY!=='visible'){avail=sc.clientHeight-(gr.top-sc.getBoundingClientRect().top+sc.scrollTop)-70}
-    else avail=window.innerHeight-gr.top-16;
+    else avail=window.innerHeight-(gr.top+window.scrollY)-16;
     DAYH=Math.max(11,Math.min(80,avail/24));
     g.style.setProperty('--hpx','calc('+DAYH+'px*var(--z,1))');
     if(innerWidth<780&&Math.abs(DAYH-(S.dayLay||52))>2&&!S.q.trim()){S.dayLay=DAYH;setTimeout(render,0)}
@@ -7046,6 +7058,10 @@ document.addEventListener('click',e=>{
   const a=el.dataset.act,id=el.dataset.id;
   if(closing&&(a==='tlcell'||a==='wgcell'))return;
   if(a==='scrim'){if(e.target===el)closeSheet();return}
+  if(['tab','profile','gproj','mtab','drawer'].includes(a)){
+    try{const L=NAVLOG;L.push({t:new Date().toLocaleTimeString('de-DE'),a:a+(el.dataset.v?':'+el.dataset.v:el.dataset.m?':'+el.dataset.m:''),tr:e.isTrusted?'echt':'AUTOMATISCH',x:Math.round(e.clientX||0),y:Math.round(e.clientY||0),d:e.detail,w:innerWidth});if(L.length>25)L.shift();sessionStorage.setItem('navlog',JSON.stringify(L))}catch(x){}
+    if(!e.isTrusted)return;
+  }
   switch(a){
     case 'cfback':closeConflict();break;
     case 'cfforce':{const id=pend.id;closeConflict();saveTask(id,true);break}
