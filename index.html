@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Todolist</title><meta name="app-build" content="202612071635"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
+<title>Todolist</title><meta name="app-build" content="202612071640"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -7068,6 +7068,11 @@ document.addEventListener('click',e=>{
         else{if(msg)msg.textContent='Du hast die neueste Version.'}
       }catch(x){if(msg)msg.textContent='Prüfen nicht möglich. Du kannst trotzdem neu laden.';bt.textContent='Neu laden';bt.dataset.mode='install'}
       bt.disabled=false})();break}
+    case 'sgtog':{S.setOpen=S.setOpen===el.dataset.g?null:el.dataset.g;render();const b=document.querySelector('.sg.open');if(b)setTimeout(()=>b.scrollIntoView({block:'nearest',behavior:'smooth'}),30);break}
+    case 'tabplus':$('#fab').click();break;
+    case 'sbcol':{const g=el.dataset.g,st=data.settings.sbCol=data.settings.sbCol||{};st[g]=!st[g];save();const gr=document.querySelector('.sbgr[data-g="'+g+'"]');if(gr)gr.classList.toggle('col',!!st[g]);const ch=document.querySelector('.sbch[data-g="'+g+'"]');if(ch)ch.classList.toggle('col',!!st[g]);break}
+    case 'mtab':{clearSearch();if(S.tab!=='today')S.day=today();S.tab='today';S.mode=el.dataset.m;render();window.scrollTo(0,0);break}
+    case 'drawer':document.body.classList.toggle('drawer');break;
     case 'texp':{const k=el.dataset.key||id;S.tOpen[k]=!S.tOpen[k];render();break}
     case 'close':closeSheet();break;
     case 'savetask':saveTask(id||null);break;
