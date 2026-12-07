@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Aufgaben</title><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
+<title>Aufgaben</title><meta name="app-build" content="202612071556"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -6613,6 +6613,7 @@ function settingsCard(){
   <div class="setrow"><span>Systemmeldungen</span>${ns==='default'?'<button class="btn" data-act="tnotify">Erlauben</button>':`<span class="sub">${ns==='granted'?'Erlaubt':ns==='denied'?'Blockiert':'Nicht verfügbar'}</span>`}</div>
   ${window.nativeApp&&window.nativeApp.setAutostart?`<div class="setrow"><span>Mit dem Rechner starten</span><button class="btn" data-act="tauto">${S.auto?'An':'Aus'}</button></div>`:''}
   <div class="setrow"><span>Assistent (Roboter links unten)</span><button class="btn" data-act="tbot">${data.settings.bot===false?'Aus':'An'}</button></div>
+  <div class="setrow"><span>App-Version<br><small class="sub" id="updmsg">Nach neuen Änderungen suchen</small></span><button class="btn" id="updbtn" data-act="updchk">Nach Updates suchen</button></div>
   <div class="setrow"><span>Push testen</span><button class="btn" data-act="ttest" data-type="push">Test</button></div>
   <div class="setrow"><span>Wecker testen</span><button class="btn" data-act="ttest" data-type="alarm">Test</button></div>
   ${window.nativeApp&&window.nativeApp.setAutostart?'<p>Das Programm läuft im Hintergrund weiter, auch wenn du das Fenster schließt (Symbol neben der Uhr). Mit „Mit dem Rechner starten“ meldet es sich auch nach einem Neustart, ohne dass du es öffnest. Beenden über Rechtsklick auf das Symbol.</p>':''}
@@ -6924,6 +6925,18 @@ document.addEventListener('click',e=>{
       let cp=null;if(a==='occmove'){cp=JSON.parse(JSON.stringify(T));cp.id=uid();cp.repeat='';cp.skip=[];cp.due=d;cp.done=false;(cp.sub||[]).forEach(z=>z.done=false);data.tasks.push(cp)}
       if(d===T.due){const r=parseRepeat(T.repeat);T.due=r?nextOcc(r,d):d}else T.skip=[...(T.skip||[]),d];
       commit();if(cp)taskSheet(cp.id);else toast('Diesmal ausgelassen');break}
+    case 'updchk':{const bt=el,msg=$('#updmsg');
+      if(bt.dataset.mode==='install'){bt.disabled=true;if(msg)msg.textContent='Wird installiert …';try{persist&&persist()}catch(x){}const u=location.href.split('#')[0].replace(/([?&])upd=\d+&?/,'$1').replace(/[?&]$/,'');setTimeout(()=>{location.replace(u+(u.includes('?')?'&':'?')+'upd='+Date.now())},250);break}
+      bt.disabled=true;if(msg)msg.textContent='Suche läuft …';
+      (async()=>{try{
+        const cur=(document.querySelector('meta[name="app-build"]')||{}).content||'';
+        const r=await fetch(location.href.split('#')[0].replace(/([?&])upd=\d+&?/,'$1').replace(/[?&]$/,'')+(location.search?'&':'?')+'chk='+Date.now(),{cache:'no-store'});
+        if(!r.ok)throw 0;const t=await r.text(),m=t.match(/<meta name="app-build" content="([^"]*)"/);
+        if(!m)throw 0;
+        if(m[1]!==cur){if(msg)msg.textContent='Neue Version verfügbar ('+m[1].replace(/^(\d{4})(\d\d)(\d\d).*/,'$3.$2.$1')+')';bt.textContent='Jetzt installieren';bt.dataset.mode='install'}
+        else{if(msg)msg.textContent='Du hast die neueste Version.'}
+      }catch(x){if(msg)msg.textContent='Prüfen nicht möglich. Du kannst trotzdem neu laden.';bt.textContent='Neu laden';bt.dataset.mode='install'}
+      bt.disabled=false})();break}
     case 'texp':{const k=el.dataset.key||id;S.tOpen[k]=!S.tOpen[k];render();break}
     case 'close':closeSheet();break;
     case 'savetask':saveTask(id||null);break;
