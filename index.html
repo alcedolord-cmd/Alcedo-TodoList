@@ -4471,6 +4471,7 @@ function startSession(us,dkRaw,keys,pw,dataObj,remember){
   sessionStorage.setItem('aufgaben-sess-data',JSON.stringify(dataObj||JSON.parse(CLEAN)));
   try{sessionStorage.removeItem('aufgaben-locked')}catch(e){}
   try{if(remember&&window.nativeApp&&window.nativeApp.vaultSave)window.nativeApp.vaultSave(JSON.stringify(s))}catch(e){}
+  try{if(remember)localStorage.setItem('aufgaben-remember',JSON.stringify(s))}catch(e){}
   location.reload();
 }
 const loginBad='Benutzername oder Passwort stimmt nicht.';
@@ -4538,7 +4539,7 @@ async function changePw(oldPw,newPw){
   if(us.cloud){
     const r=await clSignIn(us.name,o.authPw);
     await idReq('update',{idToken:r.idToken,password:n.authPw,returnSecureToken:true}).then(setTok);
-    SESS.ap=n.authPw;sessionStorage.setItem(SESSK,JSON.stringify(SESS));
+    SESS.ap=n.authPw;sessionStorage.setItem(SESSK,JSON.stringify(SESS));try{if(localStorage.getItem('aufgaben-remember'))localStorage.setItem('aufgaben-remember',JSON.stringify(SESS))}catch(e){}
     const K=await fsGet('users/'+us.uid+'/private/keys');await fsSet('users/'+us.uid+'/private/keys',{wdk,priv:K.priv});
   }
   us.wdk=wdk;accSave();
@@ -4555,7 +4556,7 @@ async function deleteAccount(pw){
   try{localStorage.removeItem('aufgaben-enc-'+us.id)}catch(e){}
   ACC.users=ACC.users.filter(x=>x.id!==us.id);accSave();logoutNow();
 }
-function logoutNow(){try{sessionStorage.removeItem(SESSK);sessionStorage.removeItem('aufgaben-sess-data');if(window.nativeApp&&window.nativeApp.vaultClear)window.nativeApp.vaultClear()}catch(e){}location.reload()}
+function logoutNow(){try{localStorage.removeItem('aufgaben-remember')}catch(e){}try{sessionStorage.removeItem(SESSK);sessionStorage.removeItem('aufgaben-sess-data');if(window.nativeApp&&window.nativeApp.vaultClear)window.nativeApp.vaultClear()}catch(e){}location.reload()}
 async function logout(){try{await persist()}catch(e){}logoutNow()}
 
 /* --- Abgleich --- */
@@ -5513,12 +5514,12 @@ function authUI(mode,o={}){
   if(mode==='login'){
     body+=f('a-name','Benutzername','text','autocomplete="username" '+NA)+f('a-pw','Passwort','password','autocomplete="current-password"');
     if(ACC.users.length)body+=`<div class="authchips">${ACC.users.map(x=>`<button type="button" class="authchip" data-n="${ah(x.name)}">${ah(x.name)}</button>`).join('')}</div>`;
-    if(window.nativeApp&&window.nativeApp.vaultSave)body+=`<label class="authchk"><input type="checkbox" id="a-rem" checked> Auf diesem Computer angemeldet bleiben</label>`;
+    body+=`<label class="authchk"><input type="checkbox" id="a-rem" checked> Angemeldet bleiben (nur auf deinem eigenen Gerät)</label>`;
   }else if(mode==='create'){
     body+=f('a-name','Benutzername (Kleinbuchstaben, Zahlen, . _ -)','text','autocomplete="username" '+NA)+f('a-pw','Passwort (mindestens 8 Zeichen)','password','autocomplete="new-password"')+f('a-pw2','Passwort wiederholen','password','autocomplete="new-password"');
     if(cloudOn())body+=`<label class="authchk"><input type="checkbox" id="a-cloud" checked> In der Cloud speichern (mehrere Geräte, Projekte teilen)</label>`;
     if(guest)body+=`<label class="authchk"><input type="checkbox" id="a-adopt" checked> Bisherige Aufgaben auf diesem Gerät übernehmen</label>`;
-    if(window.nativeApp&&window.nativeApp.vaultSave)body+=`<label class="authchk"><input type="checkbox" id="a-rem" checked> Auf diesem Computer angemeldet bleiben</label>`;
+    body+=`<label class="authchk"><input type="checkbox" id="a-rem" checked> Angemeldet bleiben (nur auf deinem eigenen Gerät)</label>`;
   }else if(mode==='pw'){
     body+=f('a-old','Aktuelles Passwort','password','autocomplete="current-password"')+f('a-pw','Neues Passwort (mindestens 8 Zeichen)','password','autocomplete="new-password"')+f('a-pw2','Neues Passwort wiederholen','password','autocomplete="new-password"');
   }else if(mode==='del')body+=f('a-pw','Zur Bestätigung dein Passwort','password','autocomplete="current-password"');
@@ -5593,11 +5594,13 @@ async function shareUI(box,pid){
   draw();
 }
 (async()=>{ // Windows-App: gespeicherte Anmeldung wiederherstellen
-  if(!needLogin||!(window.nativeApp&&window.nativeApp.vaultLoad)||sessionStorage.getItem('aufgaben-vault-tried'))return;
+  if(!needLogin||sessionStorage.getItem('aufgaben-vault-tried'))return;
   sessionStorage.setItem('aufgaben-vault-tried','1');
   try{
-    const raw=await window.nativeApp.vaultLoad();if(!raw)return;
+    let raw=null;try{if(window.nativeApp&&window.nativeApp.vaultLoad)raw=await window.nativeApp.vaultLoad()}catch(e){}
+    if(!raw)raw=localStorage.getItem('aufgaben-remember');if(!raw)return;
     const s=JSON.parse(raw);let d=null;
+    if(!ACC.users.some(x=>x.id===s.id)){try{localStorage.removeItem('aufgaben-remember')}catch(e){}return}
     const blob=localStorage.getItem('aufgaben-enc-'+s.id);if(blob)d=(await decO(await aesKey(unhx(s.dk)),blob)).data;
     sessionStorage.setItem(SESSK,raw);sessionStorage.setItem('aufgaben-sess-data',JSON.stringify(d||JSON.parse(CLEAN)));location.reload();
   }catch(e){}
