@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Aufgaben</title><meta name="app-build" content="202612071608"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
+<title>Aufgaben</title><meta name="app-build" content="202612071616"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -379,6 +379,14 @@ body.drawer #sbscrim{opacity:1;pointer-events:auto}
 .tabs{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border-radius:30px;border:1px solid color-mix(in srgb,#fff 30%,transparent);background:color-mix(in srgb,var(--surface) 58%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);box-shadow:0 10px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.4);padding:6px}
 .tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:22px}
 .tabs button svg{width:24px;height:24px}}
+.sbclose{display:none}.mhide{}
+@media (max-width:779px){.mhide{display:none}
+#sb{left:0;top:0;right:0;bottom:0;width:auto;border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(100%)}
+#sbscrim{display:none!important}
+.sbclose{display:grid}
+#sb .sbi{padding:14px;font-size:17px}#sb .sbic{width:38px;height:38px}
+.tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.14)}
+.tabs button{font-size:9.5px}}
 @media (max-width:779px){.wgb.fr{min-height:24px!important}.wgb.fr:not([data-tier="3"]){display:flex;align-items:center;padding-top:0;padding-bottom:0}.wgb.fr:not([data-tier="3"]) .wgt2{padding-left:calc(var(--fs,11px)*1.9);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}}
 .sghero{display:flex;align-items:center;gap:14px;margin:14px 0 6px;padding:16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--surface));border:1px solid var(--line)}
 .sghero b{display:block;font-size:18px}.sghero small{color:var(--muted);font-size:13px}
@@ -5932,8 +5940,8 @@ function vToday(){
     const tg=`<button class="iconbtn rside ${S.tside?'on':''}" data-act="tside" aria-pressed="${S.tside}" aria-label="${S.tside?'Liste ausblenden':'Liste einblenden'}" title="${S.tside?'Liste ausblenden':'Liste einblenden'}">${I.sideR}</button>`;
     return head('Heute',sub,tg)+dayNav(d)+`<div class="tsplit ${S.tside?'':'closed'}"><div class="tleft">${dayBody(d)}</div><aside class="tside"><div class="tsh"><b>Aufgaben</b><button class="iconbtn" data-act="tside" aria-label="Liste schließen">${I.x||'×'}</button></div>${todayList(d)}<button class="addrow" data-act="new" data-due="${d}">${I.plus} Aufgabe hinzufügen</button></aside></div>`;
   }
-  const seg=`<div class="seg"><button data-act="mode" data-v="list" class="${S.mode==='list'?'on':''}">Liste</button><button data-act="mode" data-v="plan" class="${S.mode==='plan'?'on':''}">Tagesablauf</button></div>`;
-  let h=head('Heute',sub)+seg+dayNav(d);
+  const seg=`<div class="seg mhide"><button data-act="mode" data-v="list" class="${S.mode==='list'?'on':''}">Liste</button><button data-act="mode" data-v="plan" class="${S.mode==='plan'?'on':''}">Tagesablauf</button></div>`;
+  let h=head(S.mode==='list'?'To-Dos':'Tagesablauf',sub)+seg+dayNav(d);
   if(S.mode==='plan')return h+dayBody(d)+`<div class="sub" style="text-align:center;margin-top:14px">Tippe auf + und trage eine Uhrzeit ein, z. B. „9:00 bis 12:00“.</div>`;
   return h+todayList(d);
 }
@@ -6099,7 +6107,7 @@ function sbHtml(){
   const cnt={today:todos.filter(t=>t.due&&t.due<=today()).length,inbox:data.tasks.filter(t=>!isWeek(t)&&t.type!=='termin'&&!t.done&&t.created===today()).length,termine:data.tasks.filter(isWeek).length};
   const it=(on,act,attrs,ic,label,n)=>`<button class="sbi ${on?'on':''}" data-act="${act}" ${attrs}><span class="sbic">${ic}</span><span class="sbt">${label}</span>${n?`<span class="sbn">${n}</span>`:''}</button>`;
   const T=k=>S.tab===k&&!S.q.trim();
-  let h=`<div class="sbh"><div class="sbapp"><span class="sblogo">${I.check}</span><b>Aufgaben</b></div><div class="sbhb"><button class="iconbtn bellb ${S.np?'on':''}" data-act="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">${bellHtml()}</button><button class="iconbtn" data-act="sbtoggle" aria-label="Seitenleiste einklappen" title="Seitenleiste einklappen">${I.side}</button></div></div>
+  let h=`<div class="sbh"><div class="sbapp"><span class="sblogo">${I.check}</span><b>Aufgaben</b></div><div class="sbhb"><button class="iconbtn sbclose" data-act="drawer" aria-label="Schließen">${I.x}</button><button class="iconbtn bellb ${S.np?'on':''}" data-act="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">${bellHtml()}</button><button class="iconbtn" data-act="sbtoggle" aria-label="Seitenleiste einklappen" title="Seitenleiste einklappen">${I.side}</button></div></div>
   <button class="sbadd" data-act="new"><span>${I.plus}</span>Aufgabe hinzufügen</button>
   <div class="sbs">`;
   h+=`<button class="sbi ${S.q.trim()?'on':''}" data-act="sfocus"><span class="sbic">${I.search.replace('width="18" height="18"','width="20" height="20"')}</span><span class="sbt">Suchen</span><span class="sbn">Strg K</span></button>`;
@@ -6142,9 +6150,14 @@ function render(){
   $('#bellbtn').innerHTML=bellHtml();renderNotifs();
   $('.sqi').innerHTML=I.search;$('#gsx').innerHTML=I.x;
   $('#sb').innerHTML=sbHtml();$('#sbopen').innerHTML=I.side;document.body.classList.toggle('sbc',!!data.settings.sbc);
-  {const tb=T.map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${i}${l}</button>`);
-   tb.splice(2,0,`<button class="plus" type="button" data-act="tabplus" aria-label="Neue Aufgabe oder Termin"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`);
-   tb.splice(3,0,`<button type="button" data-act="drawer" class="${document.body.classList.contains('drawer')?'on':''}">${I.search.replace('width="18" height="18"','width="24" height="24"')}Durchsuchen</button>`);
+  {const sv=p=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,
+   td=S.tab==='today'&&!S.q.trim(),dr=document.body.classList.contains('drawer');
+   const tb=[
+    `<button class="${td&&S.mode==='list'?'on':''}" data-act="mtab" data-m="list">${sv('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/>')}To-Dos</button>`,
+    `<button class="${td&&S.mode!=='list'?'on':''}" data-act="mtab" data-m="plan">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}Tagesablauf</button>`,
+    `<button class="plus" type="button" data-act="tabplus" aria-label="Neue Aufgabe oder Termin"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`,
+    `<button type="button" data-act="drawer" class="${dr?'on':''}">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}Suche</button>`,
+    `<button class="${S.tab==='set'&&!S.q.trim()?'on':''}" data-act="tab" data-v="set">${I.gear.replace('width="18" height="18"','width="24" height="24"')}Einstellungen</button>`];
    $('#tabs').innerHTML=tb.join('')}
 }
 const commit=()=>{
@@ -7004,6 +7017,7 @@ document.addEventListener('click',e=>{
     case 'sgtog':{S.setOpen=S.setOpen===el.dataset.g?null:el.dataset.g;render();const b=document.querySelector('.sg.open');if(b)setTimeout(()=>b.scrollIntoView({block:'nearest',behavior:'smooth'}),30);break}
     case 'tabplus':$('#fab').click();break
     case 'sbcol':{const g=el.dataset.g,st=data.settings.sbCol=data.settings.sbCol||{};st[g]=!st[g];save();const gr=document.querySelector('.sbgr[data-g="'+g+'"]');if(gr)gr.classList.toggle('col',!!st[g]);const ch=el.querySelector('.sbch');if(ch)ch.classList.toggle('col',!!st[g]);break}
+    case 'mtab':{clearSearch();if(S.tab!=='today')S.day=today();S.tab='today';S.mode=el.dataset.m;render();window.scrollTo(0,0);break}
     case 'drawer':document.body.classList.toggle('drawer');break
     case 'texp':{const k=el.dataset.key||id;S.tOpen[k]=!S.tOpen[k];render();break}
     case 'close':closeSheet();break;
