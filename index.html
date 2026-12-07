@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Aufgaben</title><meta name="app-build" content="202612071620"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
+<title>Todolist</title><meta name="app-build" content="202612071623"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -389,6 +389,8 @@ body.drawer #sbscrim{opacity:1;pointer-events:auto}
 #sb .sbi{padding:14px;font-size:17px}#sb .sbic{width:38px;height:38px}
 .tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.14)}
 .tabs button{font-size:9.5px}}
+@media (max-width:779px){#sb{bottom:calc(92px + env(safe-area-inset-bottom,0px));padding-bottom:6px}#sb .sbfoot{display:none}.tabs{z-index:61}}
+.wgb .wgt2{line-height:1.3!important;padding-bottom:1px}
 /* Karten-Menue (Todoist-Stil) */
 .sbs>*{flex:none}
 @media (min-width:780px){.sbcard .sbi,.sbgr .sbi{padding:8px 14px;font-size:14.5px}.sbg{padding-top:14px;padding-bottom:6px}.sbcard .sbi:not(:last-child)::after,.sbgr .sbi:not(:last-child)::after{left:50px}}
@@ -406,7 +408,7 @@ body.drawer #sbscrim{opacity:1;pointer-events:auto}
 .sbgt{flex:1;justify-content:flex-start;font-size:16px}
 .sbcv{width:30px;height:30px}
 @media (max-width:779px){#sb{--sbcard:var(--surface)}#sb .sbi{padding:14px;font-size:17px}#sb .sbic{width:28px;height:28px}.sbcard .sbi:not(:last-child)::after,.sbgr .sbi:not(:last-child)::after{left:56px}.sbg{font-size:18px}.sbgt{font-size:18px}}
-@media (max-width:779px){.wgb.fr{min-height:24px!important}.wgb.fr:not([data-tier="3"]){display:flex;align-items:center;padding-top:0;padding-bottom:0}.wgb.fr:not([data-tier="3"]) .wgt2{padding-left:calc(var(--fs,11px)*1.9);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}}
+@media (max-width:779px){.wgb.fr{min-height:24px!important}.wgb.fr:not([data-tier="3"]){display:flex;align-items:center;padding-top:0;padding-bottom:0}.wgb.fr:not([data-tier="3"]) .wgt2{padding-left:calc(var(--fs,11px)*1.9);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}}
 .sghero{display:flex;align-items:center;gap:14px;margin:14px 0 6px;padding:16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--surface));border:1px solid var(--line)}
 .sghero b{display:block;font-size:18px}.sghero small{color:var(--muted);font-size:13px}
 .sglist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
@@ -6126,7 +6128,7 @@ function sbHtml(){
   const cnt={today:todos.filter(t=>t.due&&t.due<=today()).length,inbox:data.tasks.filter(t=>!isWeek(t)&&t.type!=='termin'&&!t.done&&t.created===today()).length,termine:data.tasks.filter(isWeek).length};
   const it=(on,act,attrs,ic,label,n)=>`<button class="sbi ${on?'on':''}" data-act="${act}" ${attrs}><span class="sbic">${ic}</span><span class="sbt">${label}</span>${n?`<span class="sbn">${n}</span>`:''}</button>`;
   const T=k=>S.tab===k&&!S.q.trim();
-  let h=`<div class="sbh"><div class="sbapp"><span class="sblogo">${I.check}</span><b>Aufgaben</b></div><div class="sbhb"><button class="iconbtn sbclose" data-act="drawer" aria-label="Schließen">${I.x}</button><button class="iconbtn bellb ${S.np?'on':''}" data-act="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">${bellHtml()}</button><button class="iconbtn" data-act="sbtoggle" aria-label="Seitenleiste einklappen" title="Seitenleiste einklappen">${I.side}</button></div></div>
+  let h=`<div class="sbh"><div class="sbapp"><span class="sblogo">${I.check}</span><b>Todolist</b></div><div class="sbhb"><button class="iconbtn sbclose" data-act="drawer" aria-label="Schließen">${I.x}</button><button class="iconbtn bellb ${S.np?'on':''}" data-act="notifs" aria-label="Benachrichtigungen" title="Benachrichtigungen">${bellHtml()}</button><button class="iconbtn" data-act="sbtoggle" aria-label="Seitenleiste einklappen" title="Seitenleiste einklappen">${I.side}</button></div></div>
   <button class="sbadd" data-act="new"><span>${I.plus}</span>Aufgabe hinzufügen</button>
   <div class="sbs">`;
   h+='<div class="sbcard">';
@@ -6177,7 +6179,7 @@ function render(){
     `<button class="${td&&S.mode==='list'?'on':''}" data-act="mtab" data-m="list">${sv('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/>')}To-Dos</button>`,
     `<button class="${td&&S.mode!=='list'?'on':''}" data-act="mtab" data-m="plan">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}Tagesablauf</button>`,
     `<button class="plus" type="button" data-act="tabplus" aria-label="Neue Aufgabe oder Termin"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>`,
-    `<button type="button" data-act="drawer" class="${dr?'on':''}">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}Suche</button>`,
+    `<button type="button" data-act="drawer" class="${dr?'on':''}">${sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}Durchsuchen</button>`,
     `<button class="${S.tab==='set'&&!S.q.trim()?'on':''}" data-act="tab" data-v="set">${I.gear.replace('width="18" height="18"','width="24" height="24"')}Einstellungen</button>`];
    $('#tabs').innerHTML=tb.join('')}
 }
@@ -6876,6 +6878,7 @@ let pdg=null;
 const pclr=()=>document.querySelectorAll('.sbi.pdb,.sbi.pda,.sbi.pmv').forEach(x=>x.classList.remove('pdb','pda','pmv'));
 document.addEventListener('click',e=>{if(!document.body.classList.contains('drawer'))return;const b=e.target.closest&&e.target.closest('#sb [data-act]');if(b&&!['sbcol','projnew'].includes(b.dataset.act))document.body.classList.remove('drawer')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('drawer')});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tabs [data-act]');if(b&&b.dataset.act!=='drawer')document.body.classList.remove('drawer')});
 document.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
   const b=e.target.closest&&e.target.closest('.sbi[data-act="gproj"]');if(!b||b.dataset.id==='*')return;
