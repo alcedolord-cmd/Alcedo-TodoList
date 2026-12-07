@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Todolist</title><meta name="app-build" content="202612071629"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
+<title>Todolist</title><meta name="app-build" content="202612071630"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -382,7 +382,7 @@ body.drawer #sbscrim{opacity:1;pointer-events:auto}
 .sbclose{display:none}.mhide{}
 @keyframes swl{from{transform:translateX(38px);opacity:.2}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-38px);opacity:.2}to{transform:none;opacity:1}}
 #app.swl{animation:swl .28s ease}#app.swr{animation:swr .28s ease}
-@media (max-width:779px){body:not(.drawer) #app{touch-action:pan-y}}
+@media (max-width:779px){body:not(.drawer) #app{touch-action:pan-y}html{overflow-x:hidden;overscroll-behavior-x:none}body{overflow-x:clip;max-width:100vw;overscroll-behavior-x:none}.tabs{touch-action:none;overflow:hidden}}
 @media (max-width:779px){.mhide{display:none}
 #sb{left:0;top:0;right:0;bottom:0;width:auto;border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(100%)}
 #sbscrim{display:none!important}
