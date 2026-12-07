@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Todolist</title><meta name="app-build" content="202612072040"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
+<title>Todolist</title><meta name="app-build" content="202612072041"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Todolist">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -380,17 +380,19 @@ body.drawer #sbscrim{opacity:1;pointer-events:auto}
 .tabs button.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:22px}
 .tabs button svg{width:24px;height:24px}}
 .sbclose{display:none}.mhide{}
+@keyframes vf{from{opacity:0;filter:blur(7px)}to{opacity:1;filter:blur(0)}}#app.vf{animation:vf .3s ease}
 @keyframes swl{from{transform:translateX(38px);opacity:.2}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-38px);opacity:.2}to{transform:none;opacity:1}}
 #app.swl{animation:swl .28s ease}#app.swr{animation:swr .28s ease}
 @media (max-width:779px){body:not(.drawer) #app{touch-action:pan-y}html{overflow-x:hidden;overscroll-behavior-x:none}body{overflow-x:clip;max-width:100vw;overscroll-behavior-x:none}.tabs{touch-action:none;overflow:visible}.tabs button.plus{margin-top:0!important;width:60px;align-self:center;justify-content:center}.tabs button.plus span{width:46px!important;height:46px!important;border:0!important;margin:0!important;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 45%,transparent)}.tabs button.plus svg{width:24px;height:24px}}
 @media (max-width:779px){.mhide{display:none}
-#sb{left:0;top:0;right:0;bottom:0;width:auto;border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(100%)}
+#sb{left:0;top:0;right:0;bottom:0;width:auto;border-radius:0;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(10px + env(safe-area-inset-bottom,0px));transform:none;opacity:0;transition:opacity .28s ease,visibility 0s .28s}
+body.drawer #sb{opacity:1;transition:opacity .28s ease,visibility 0s}
 #sbscrim{display:none!important}
 .sbclose{display:grid}
 #sb .sbi{padding:14px;font-size:17px}#sb .sbic{width:38px;height:38px}
 .tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.14)}
 .tabs button{font-size:9.5px}}
-@media (max-width:779px){#sb{bottom:0;padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}#sb .sbfoot{display:none}.tabs{z-index:61}body.drawer{overflow:hidden;touch-action:none}body.drawer #sb{touch-action:pan-y}body.drawer #app,body.drawer .top,body.drawer #layer{visibility:hidden;pointer-events:none}}
+@media (max-width:779px){#sb{bottom:0;padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}#sb .sbfoot{display:none}.tabs{z-index:61}body.drawer{overflow:hidden;touch-action:none}body.drawer #sb{touch-action:pan-y}body.drawer #app,body.drawer .top,body.drawer #layer{visibility:hidden;pointer-events:none;transition:visibility 0s .28s}}
 .wgb .wgt2{line-height:1.3!important;padding-bottom:1px}
 /* Karten-Menue (Todoist-Stil) */
 @media (min-width:780px){#sb .sbs{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 44px),transparent);padding-bottom:40px}}
@@ -6173,6 +6175,7 @@ function vSearch(){
 function render(){
   const v=S.q.trim()?vSearch():{today:vToday,up:vUpcoming,cal:vCal,proj:vProjects,stat:vStats,rem:vReminders,set:vSettings}[S.tab]();
   $('#app').innerHTML=v;
+  {const vk=(S.q.trim()?'q':S.tab)+'|'+(S.tab==='today'?S.mode:S.tab==='up'?S.upMode:S.tab==='cal'?S.calMode:S.tab==='proj'?S.proj:'');if(window.__vk!=null&&window.__vk!==vk&&!document.body.classList.contains('drawer')){const a=$('#app');a.classList.remove('vf');void a.offsetWidth;a.classList.add('vf')}window.__vk=vk}
   document.body.classList.toggle('fullw',S.tab==='up'&&S.upMode==='week');document.body.classList.toggle('calw',S.tab==='cal');document.body.classList.toggle('todayw',S.tab==='today'&&isWide());document.body.classList.toggle('projw',S.tab==='proj'&&!!S.proj&&S.proj!=='*');document.body.classList.toggle('projs',S.tab==='proj'&&!!S.proj&&S.proj!=='*'&&S.proj!=='inbox'&&!!(proj(S.proj)||{}).space&&isWide());
   {const w=$('.wgs');if(w){fixWg(w);const lo=+w.dataset.lo;if(S.wgSt==null)S.wgSt=0;w.scrollTop=S.wgSt;w.scrollLeft=S.wgSl||0;fitGrid()}else if($('.dg'))fitDay()}
   try{fitBot()}catch(e){}
