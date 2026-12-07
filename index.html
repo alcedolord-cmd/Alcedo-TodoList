@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Aufgaben</title><meta name="app-build" content="202612071602"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
+<title>Aufgaben</title><meta name="app-build" content="202612071605"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufgaben">
 <style>
 /* Layout: mobile app shell, scrolling content, fixed bottom tab bar, round add button */
 :root{
@@ -359,6 +359,7 @@ body.projw .btnlink{margin-top:20px}
 .wgb .wgt2,.wgb small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .wgb{white-space:nowrap}
 .wgb[data-tier="0"]>*:not(.rsz){display:none}
+@media (max-width:779px){.wgb.fr{min-height:24px!important}.wgb.fr:not([data-tier="3"]){display:flex;align-items:center;padding-top:0;padding-bottom:0}.wgb.fr:not([data-tier="3"]) .wgt2{padding-left:calc(var(--fs,11px)*1.9);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}}
 .sghero{display:flex;align-items:center;gap:14px;margin:14px 0 6px;padding:16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--surface));border:1px solid var(--line)}
 .sghero b{display:block;font-size:18px}.sghero small{color:var(--muted);font-size:13px}
 .sglist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
@@ -6681,9 +6682,9 @@ function fitGrid(){
     info.forEach(({el,H,tier})=>{
       if(!tier)return;
       const t=el.querySelector('.wgt2'),m=el.querySelector('small');
-      const FCAP=innerWidth<780?15:26;
-      let f=tier===3?Math.min(FCAP,12.5*Math.max(.85,Math.min(2.2,el.closest('.dg')?1.1:S.wgZoom))):tier===2?Math.max(6,Math.min(innerWidth<780?11:12.5,(H-6)*0.45)):Math.max(6,Math.min(innerWidth<780?11:12.5,(H-2)/1.25));
-      if(t){t.style.fontSize=f+'px';let g=0;while(t.scrollWidth>t.clientWidth+1&&f>6&&g++<40){f-=.5;t.style.fontSize=f+'px'}}
+      const FCAP=innerWidth<780?15:26,FR=el.classList.contains('fr'),FL=FR&&innerWidth<780?9.5:6;
+      let f=tier===3?Math.min(FCAP,12.5*Math.max(.85,Math.min(2.2,el.closest('.dg')?1.1:S.wgZoom))):tier===2?Math.max(6,Math.min(innerWidth<780?(FR?13:11):12.5,(H-6)*0.45)):Math.max(6,Math.min(innerWidth<780?(FR?13:11):12.5,(H-2)/1.25));
+      if(t){t.style.fontSize=f+'px';let g=0;while(t.scrollWidth>t.clientWidth+1&&f>FL&&g++<40){f-=.5;t.style.fontSize=f+'px'}}
       el.style.setProperty('--fs',f+'px');
       if(m&&tier>=2){let q=Math.max(5.5,f*.82);m.style.fontSize=q+'px';let g=0;while(m.scrollWidth>m.clientWidth+1&&q>5.5&&g++<20){q-=.5;m.style.fontSize=q+'px'}}
       if(tier===3){const ks=[...el.querySelectorAll('.wgk')];if(ks.length){let q=Math.max(6,f*.88),g=0;const fits=()=>ks.every(k=>{const x=k.querySelector('.wgkt');return !x||x.scrollWidth<=x.clientWidth+1});el.style.setProperty('--kfs',q+'px');while(!fits()&&q>6&&g++<40){q-=.5;el.style.setProperty('--kfs',q+'px')}}}
