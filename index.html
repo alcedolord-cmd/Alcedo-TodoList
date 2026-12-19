@@ -40,14 +40,52 @@ async function derive(pw){
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFKC')),'PBKDF2',false,['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64(SALT),iterations:IT,hash:'SHA-256'},k,256));
 }
+/* Netz-Wiederholung: iOS-Home-Bildschirm-Apps melden nach dem Aufwachen oft kurz "Load failed",
+   obwohl Internet da ist. Fehlgeschlagene Anfragen werden darum bis zu 3-mal wiederholt,
+   sobald die App sichtbar und online ist. Wird auch in die entschluesselte Seite eingesetzt. */
+function NET(){if(window.__tlNet)return;window.__tlNet=1;
+  let F=window.fetch;if(!F)return;F=F.bind(window);
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const ready=()=>new Promise(r=>{const t=setTimeout(done,8000);function done(){clearTimeout(t);document.removeEventListener('visibilitychange',ok);window.removeEventListener('online',ok);r()}function ok(){if(!document.hidden&&navigator.onLine!==false)done()}document.addEventListener('visibilitychange',ok);window.addEventListener('online',ok);ok()});
+  const W=[0,600,1500,3000];
+  const plain=b=>b==null||typeof b==='string'||b instanceof Blob||b instanceof ArrayBuffer||ArrayBuffer.isView(b)||b instanceof URLSearchParams||(typeof FormData!=='undefined'&&b instanceof FormData);
+  window.fetch=function(input,init){
+    const isReq=typeof Request!=='undefined'&&input instanceof Request,sig=(init&&init.signal)||(isReq?input.signal:null);
+    if(!plain(init&&init.body))return F(input,init);
+    let i=0;
+    const go=()=>F(isReq?input.clone():input,init).catch(e=>{
+      if((e&&e.name==='AbortError')||(sig&&sig.aborted)||++i>=W.length)throw e;
+      return ready().then(()=>sleep(W[i])).then(go)});
+    return go()};
+}
+/* Update-Pruefung: GitHub Pages erlaubt 10 Minuten Cache. Ist die geladene Seite aelter als die
+   auf dem Server, wird einmal frisch geladen, damit die App nicht auf einem alten Build haengt. */
+async function stale(){
+  if(location.protocol==='file:')return false;
+  const lm=Date.parse(document.lastModified);if(!lm)return false;
+  const ac=window.AbortController?new AbortController():null,t=setTimeout(()=>ac&&ac.abort(),1500);
+  try{
+    const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store',signal:ac&&ac.signal});
+    const h=r.headers.get('last-modified')||'',hs=Date.parse(h);
+    if(!r.ok||!hs||hs-lm<2000)return false;
+    let seen=null;try{seen=sessionStorage.getItem('tl_upd')}catch(e){}
+    if(seen===h)return false;
+    try{sessionStorage.setItem('tl_upd',h)}catch(e){}
+    location.replace(location.pathname+'?upd='+Date.now()+location.hash);return true;
+  }catch(e){return false}finally{clearTimeout(t)}
+}
 async function open(raw){
   const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(IV)},await aes(raw),ct());
-  const html=new TextDecoder().decode(buf);
+  let html=new TextDecoder().decode(buf);
+  const inj='<script>('+NET.toString()+')()<\/script>';
+  const hd=/<head(\s[^>]*)?>/i;html=hd.test(html)?html.replace(hd,m=>m+inj):html;
   document.open();document.write(html);document.close();
 }
 function show(){$('ld').hidden=true;$('f').hidden=false;$('pw').focus()}
 (async()=>{
   if(!window.crypto||!crypto.subtle){$('ld').textContent='Dieser Browser kann die Seite nicht entschlüsseln. Bitte über https öffnen.';return}
+  if(await stale())return;
+  NET();
   let saved=null;try{saved=localStorage.getItem(K)}catch(e){}
   if(saved){try{await open(b64(saved));return}catch(e){try{localStorage.removeItem(K)}catch(x){}}}
   show();
